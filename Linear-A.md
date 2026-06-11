@@ -29,22 +29,29 @@ release asset and loads it on demand — the NonCommercial obligation passes to
 you, and nothing ships in the wheel:
 
 ```python
-sigla = aegean.load("sigla")        # ~1 MB fetch on first use, then cached
+sigla = aegean.load("sigla")        # ~1.2 MB fetch on first use, then cached
 len(sigla)                          # 781 documents
 doc = sigla.get("HT 13")
 doc.meta.name                       # 'HT 13 (6.1×10.5×0.8 cm)' — physical dimensions!
 " ".join(t.text for t in doc.tokens)
-# 'KA U DE TA *164 TE RE ZA *707 TE TU TE KI … KU RO *707'
+# 'KA-U-DE-TA VIN TE RE-ZA TE-TU TE-KI KU-*79-NI DA-SI-*118 I-DU-NE-SI KU-RO'
 ```
 
 What it adds over the bundled corpus: document **typology**, find-site,
 **physical dimensions**, period, and EFA plate references — and a fully
 independent reading of each tablet, useful for cross-checking (the two corpora
-agree on 84% of shared documents at ≥60% sign overlap once notation differences
-like `*120`↔`GRA` are normalized; the rest is genuine scholarly variation).
-**Granularity caveat:** this is a *sign-level* corpus — one token per sign
-attestation, in tablet order, with no word boundaries — so word-level analyses
-belong on the bundled corpus. Cite SigLA in academic work
+agree on **602 of 646 shared documents** at ≥60% sign overlap once notation
+differences like `*120`↔`GRA` are normalized; the rest is genuine scholarly
+variation, e.g. SigLA's `*79` where GORILA reads `ZU`).
+
+Since **v2** the corpus uses **SigLA's own word division**: signs group into
+`WORD` tokens (`KA-U-DE-TA`, with the syllabograms in `Token.signs`), commodity
+**ideograms** are `LOGOGRAM` tokens (`VIN`, the composite `*100+*77` = VIR+KA),
+and an unresolved sign inside a word shows as `*?`. One honest limit remains:
+SigLA is a *palaeographic sign* database, so it records sign occurrences and
+word division but **not** the cardinal-number quantities of the accounts — there
+are no numeral values here (use the bundled GORILA corpus for accounting). Cite
+SigLA in academic work
 ([Limitations](Limitations) · [Data & Provenance](Data-and-Provenance)).
 
 ## Loading & filtering
