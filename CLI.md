@@ -93,6 +93,7 @@ CC BY-SA, commit-pinned, cached):
 ```bash
 aegean greek work tlg0012.tlg001                 # the Iliad: 24 books, ~127k tokens
 aegean greek work tlg0012.tlg001 -o iliad.json   # as a round-trippable corpus file
+aegean greek work tlg0012.tlg001 --ref 1.1-1.50  # just book 1, lines 1–50
 ```
 
 `aegean greek eval ud --treebank perseus --split test --neural` reproduces the

@@ -150,12 +150,22 @@ See [Greek NLP → Neutral evaluation](Greek-NLP#neutral-evaluation-out-of-agdt)
 from **Perseus canonical-greekLit** or **First1KGreek** (both CC BY-SA; tried in
 that order, or pick with `source=`) into the cache and returns a standard
 `Corpus` — one `Document` per book/chapter, verse lines or paragraphs as the
-physical lines. The download is **pinned to an upstream commit** (recorded as
-`Provenance.data_version`, e.g. `PerseusDL/canonical-greekLit@d4fab69a2c26`),
-so a loaded work is reproducible; override the ref with
-`PYAEGEAN_GREEKLIT_REF` / `PYAEGEAN_FIRST1K_REF`. Nothing is re-hosted; cite
-the Perseus Digital Library / Open Greek and Latin and the underlying edition
-(each file's TEI header names it).
+physical lines. The `ref=` argument **addresses a sub-section** instead of the
+whole work, matching the work's citation structure:
+
+```python
+greek.load_work("tlg0012.tlg001", ref="1")          # Iliad book 1
+greek.load_work("tlg0012.tlg001", ref="1.1-1.50")   # book 1, lines 1–50
+greek.load_work("tlg0016.tlg001", ref="1.2")        # Herodotus book 1, chapter 2
+```
+
+Editorial `<note>` and `<bibl>` are excluded from the running text but kept in
+`Document.meta.notes` (and they survive the JSON round-trip). The download is
+**pinned to an upstream commit** (recorded as `Provenance.data_version`, e.g.
+`PerseusDL/canonical-greekLit@d4fab69a2c26`), so a loaded work is reproducible;
+override the ref with `PYAEGEAN_GREEKLIT_REF` / `PYAEGEAN_FIRST1K_REF`. Nothing
+is re-hosted; cite the Perseus Digital Library / Open Greek and Latin and the
+underlying edition (each file's TEI header names it).
 
 ### The SigLA corpus (`aegean.load("sigla")`)
 
