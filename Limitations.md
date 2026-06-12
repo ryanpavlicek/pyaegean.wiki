@@ -11,7 +11,7 @@ validation. Three kinds of limits behave very differently:
    contested readings. No amount of code removes these; the toolkit's job is to
    keep them visible.
 2. **Engineering limits** — things code *can* fix, tracked on the
-   [roadmap](https://github.com/ryanpavlicek/pyaegean/blob/main/docs/ROADMAP.md).
+   [roadmap](Home#roadmap).
 3. **Design decisions** — trade-offs made on purpose, documented so you can
    judge them.
 
@@ -58,19 +58,18 @@ validation. Three kinds of limits behave very differently:
 
 ## Engineering limits we plan to lift
 
-Each of these is on the [roadmap](https://github.com/ryanpavlicek/pyaegean/blob/main/docs/ROADMAP.md);
-the pointer says where.
+Each of these is on the [roadmap](Home#roadmap).
 
 | Limitation today | Plan |
 | --- | --- |
-| The bundled Linear A corpus is a *normalized* transcription — the full Leiden apparatus (restorations, dotted readings) was dropped upstream. *The audit is done and what survived is now interpreted*: erased-sign marks load as `LOST` (552 tokens) and damaged/bracketed readings as `UNCLEAR` (120 tokens, 366 documents). *The SigLA corpus is loadable* (`aegean.load("sigla")`): 781 documents with typology, dimensions, periods, and (since v2) **SigLA's own word division** and commodity ideograms | **Done (WP11):** SigLA v2 groups signs into `WORD` tokens + `LOGOGRAM` ideograms (cross-validated 602/646 docs vs GORILA). Remaining by design: SigLA carries no cardinal-numeral *values* (it is a palaeographic sign database) — use GORILA for accounting |
+| The bundled Linear A corpus is a *normalized* transcription — the full Leiden apparatus (restorations, dotted readings) was dropped upstream. *The audit is done and what survived is now interpreted*: erased-sign marks load as `LOST` (552 tokens) and damaged/bracketed readings as `UNCLEAR` (120 tokens, 366 documents). *The SigLA corpus is loadable* (`aegean.load("sigla")`): 781 documents with typology, dimensions, periods, and (since v2) **SigLA's own word division** and commodity ideograms | **Done:** SigLA v2 groups signs into `WORD` tokens + `LOGOGRAM` ideograms (cross-validated 602/646 docs vs GORILA). Remaining by design: SigLA carries no cardinal-numeral *values* (it is a palaeographic sign database) — use GORILA for accounting |
 | Linear B bundles an 18-tablet illustrative sample and a 150-entry Greek-bridge lexicon — every entry source-attested (curated core + Wiktionary-stated equations). 150 is close to the natural ceiling of *stated* Ancient Greek equations at the source; many Mycenaean words have no alphabetic descendant to bridge to | The full ~5,900-tablet corpus is one call away via `aegean.load("damos")` (DAMOS, CC BY-NC-SA, fetched not bundled); lexicon growth is contribution-driven and per-entry verified |
 | The Cypriot lexicon is small (17 entries, Idalion-centred) | Grows by verified contribution from published ICS facts |
-| ~~`greek.load_work` reads top-level textparts only and drops `<note>`/`<bibl>` silently~~ | **Done (WP13):** `load_work(work, ref=…)` addresses a textpart / nested div / verse line-range, and `<note>`/`<bibl>` are carried in `DocumentMeta.notes` |
-| Scansion covers dactylic hexameter, elegiac pentameter, and **iambic trimeter** (with resolution). Synizesis is applied only for words in a curated, test-enforced lexicon — a line needing it on an un-listed word still declines rather than guesses | **Done (WP12).** Remaining by design: **lyric metres** (a research project), and three-vowel synizesis (e.g. θεούς) beyond the two-vowel bigram model |
-| The offline rule morphology misses irregular, third-declension, and contract paradigms, and doesn't restore accents on reconstructed lemmas (the treebank and neural tiers cover these) | **WP15** (Phase II): Morpheus-backed tables for the offline tier, gated on a license audit |
-| The neural pipeline's model is a 518 MB fp32 download (int8 quantization failed its accuracy gate and was rejected) | **WP14** (Phase II): selective quantization under the same ≤0.3-point gate, and optional GPU execution providers — timeboxed, with honest closure if the gate fails again |
-| 33 of 56 gazetteer find-sites carry Pleiades ids; the rest are mostly minor findspots/peak sanctuaries not yet in Pleiades | WP8 extended the alignment (26→33, each coordinate-verified); the remaining sites are listed as upstream-contribution candidates (`docs/pleiades-candidates.md`) |
+| ~~`greek.load_work` reads top-level textparts only and drops `<note>`/`<bibl>` silently~~ | **Done:** `load_work(work, ref=…)` addresses a textpart / nested div / verse line-range, and `<note>`/`<bibl>` are carried in `DocumentMeta.notes` |
+| Scansion covers dactylic hexameter, elegiac pentameter, and **iambic trimeter** (with resolution). Synizesis is applied only for words in a curated, test-enforced lexicon — a line needing it on an un-listed word still declines rather than guesses | **Done.** Remaining by design: **lyric metres** (a research project), and three-vowel synizesis (e.g. θεούς) beyond the two-vowel bigram model |
+| The offline rule morphology misses irregular, third-declension, and contract paradigms, and doesn't restore accents on reconstructed lemmas (the treebank and neural tiers cover these) | Planned: Morpheus-backed tables for the offline tier, gated on a license audit |
+| The neural pipeline's model is a 518 MB fp32 download (int8 quantization failed its accuracy gate and was rejected) | Planned: selective quantization under the same ≤0.3-point gate, and optional GPU execution providers |
+| 33 of 56 gazetteer find-sites carry Pleiades ids; the rest are mostly minor findspots/peak sanctuaries not yet in Pleiades | The alignment was extended (26→33, each coordinate-verified); the remaining sites are listed as upstream-contribution candidates (`docs/pleiades-candidates.md`) |
 | The syllabification exception lexicon lists dictionary forms; inflected compounds fall back to the phonotactic rules | Grows by contribution — adding an entry is a one-line, test-enforced change ([CONTRIBUTING](https://github.com/ryanpavlicek/pyaegean/blob/main/CONTRIBUTING.md)) |
 
 ## Measured accuracy boundaries
@@ -100,7 +99,7 @@ the *weak* numbers are public:
 - **The AI layer is exploratory by construction.** Every generative result is a
   labeled, provenanced hypothesis built on local deterministic grounding — by
   policy it is never presented as a reading, whatever the model's confidence.
-- **A web demo is parked** — the [CLI](CLI) is the no-Python path; the
+- **No web demo** — the [CLI](CLI) is the no-Python path; the
   [linearaworkbench](https://github.com/ryanpavlicek/linearaworkbench) web app
   covers the visual Linear A use case.
 - **Corpora are held in memory** — fine for everything pyaegean ships and fetches

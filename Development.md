@@ -72,7 +72,7 @@ src/aegean/
   data/      bundled/{lineara,linearb,cypriot,cyprominoan,greek}/*.json  + fetch()/cache
 tests/       fixtures/golden/   (+ parity, property, and corpus tests)
 wiki/        this documentation (published to the GitHub wiki by CI)
-docs/        PLAN.md (approved design), methodology.md
+docs/        benchmarks.md, methodology.md, large-corpora.md + the API-reference site (mkdocs)
 ```
 
 ## Editing this wiki
