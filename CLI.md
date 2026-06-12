@@ -69,6 +69,7 @@ aegean greek syllabify εἰσφέρω                       # εἰσ-φέ-ρω
 aegean greek accent λόγος                            # paroxytone
 aegean greek quantities πατρός                       # syllable quantities
 aegean greek scan "ἄνδρα μοι ἔννεπε, Μοῦσα, πολύτροπον, ὃς μάλα πολλὰ"
+aegean greek scan "ὦ κοινὸν αὐτάδελφον Ἰσμήνης κάρα" --meter trimeter  # iambic dialogue
 aegean greek ipa "λόγος" --period koine              # reconstructed pronunciation
 aegean greek tag "ἐν ἀρχῇ ἦν ὁ λόγος."               # UPOS per token
 aegean greek lemmatize "μῆνιν ἄειδε θεά"             # lemma per word

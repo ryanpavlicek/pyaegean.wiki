@@ -7,15 +7,15 @@ the opt-in treebank, LSJ, parser, and neural-pipeline backends fetch their data 
 the network on first use, then cache it.
 
 The core ships normalization, tokenization, syllabification, accent and prosody
-analysis, reconstructed IPA, **metrical scansion** (dactylic hexameter and elegiac
-pentameter), POS tagging, a baseline lemmatizer, and a rule-based **morphological
-analyzer**. On top, **opt-in** backends add attested accented lemmas + gold
-POS/morphology ([treebank](#treebank-backed-mode-opt-in)), dictionary glosses
-([LSJ](#lexicon-lsj-glossing-opt-in)), dependency trees
+analysis, reconstructed IPA, **metrical scansion** (dactylic hexameter, elegiac
+pentameter, and iambic trimeter), POS tagging, a baseline lemmatizer, and a
+rule-based **morphological analyzer**. On top, **opt-in** backends add attested
+accented lemmas + gold POS/morphology ([treebank](#treebank-backed-mode-opt-in)),
+dictionary glosses ([LSJ](#lexicon-lsj-glossing-opt-in)), dependency trees
 ([parser](#dependency-parsing-opt-in-baseline)), and the
 **[neural pipeline](#the-neural-pipeline-opt-in)** — joint tagging, morphology,
 UD parsing, and lemmatization at state-of-the-art accuracy. Not yet covered:
-iambic/lyric metres and automatic synizesis.
+lyric metres.
 
 Every example below is real, runnable output. Import the module once:
 
@@ -197,10 +197,11 @@ scansion](#metrical-scansion)** below, which builds on this word-level view.
 
 ## Metrical scansion
 
-Scan a line of verse into its feet. It covers the two dactylic meters of epic
-and elegy: **dactylic hexameter** (the metre of Homer) and **elegiac pentameter**
-(the second line of an elegiac couplet). The scanner resolves each syllable's
-quantity *in context* — applying *correptio* (a long vowel shortened before
+Scan a line of verse into its feet. It covers **dactylic hexameter** (the metre
+of Homer), **elegiac pentameter** (the second line of an elegiac couplet), and
+**iambic trimeter** (the metre of tragic and comic dialogue). The scanner
+resolves each syllable's quantity *in context* — applying *correptio* (a long
+vowel shortened before
 another vowel), treating muta-cum-liquida clusters as the ambiguity they are, and
 counting position across word boundaries.
 
@@ -234,9 +235,22 @@ sc.pattern        # '—⏑⏑|——|—|—⏑⏑|—⏑⏑|×'
 # ['dactyl', 'spondee', 'longum', 'dactyl', 'dactyl', 'longum']
 ```
 
-`scan_line(line, meter)` dispatches by name (`"hexameter"` / `"pentameter"`), and
-a `LineScansion` carries `.line`, `.meter`, `.feet`, `.syllables`, `.quantities`,
-`.caesura`, `.caesura_index`, and `.ambiguous` (whether more than one scansion fit).
+Iambic trimeter (the metre of tragic and comic dialogue) — three metra of
+`× — ⏑ —`, with **resolution** of a long element into two shorts:
+
+```python
+sc = greek.scan_trimeter("ὦ κοινὸν αὐτάδελφον Ἰσμήνης κάρα")   # Antigone 1
+sc.pattern        # '×—⏑—|×—⏑—|×—⏑×'
+sc.caesura        # 'hephthemimeral'  (penthemimeral or hephthemimeral)
+
+greek.scan_trimeter("Διόνυσον, ὃν τίκτει ποθ' ἡ Κάδμου κόρη").pattern  # Bacchae 2
+# '×⏑⏑⏑—|×—⏑—|×—⏑×'   — the first long is resolved (Διό- = ⏑⏑)
+```
+
+`scan_line(line, meter)` dispatches by name (`"hexameter"` / `"pentameter"` /
+`"trimeter"`), and a `LineScansion` carries `.line`, `.meter`, `.feet`,
+`.syllables`, `.quantities`, `.caesura`, `.caesura_index`, and `.ambiguous`
+(whether more than one scansion fit).
 
 To inspect the *possible* quantities of each syllable before a metre is imposed —
 useful for seeing where a line is genuinely ambiguous — use `syllable_options`:
@@ -246,17 +260,21 @@ greek.syllable_options("πατρός")
 # [('πα', ['heavy', 'light']), ('τρός', ['light'])]   ← πα is muta-cum-liquida: either
 ```
 
-**An honest limitation: synizesis is not inferred.** When a line only scans if two
-written vowels are read as one syllable (e.g. *Iliad* 1.1, where `Πηληϊάδεω` must
-contract to `-δεω`), the scanner *declines* rather than guessing — it raises
-`ScansionError` instead of forcing a fit:
+**Synizesis is lexical, never inferred.** When a line only scans if two written
+vowels are read as one syllable (e.g. *Iliad* 1.1, where `Πηληϊάδεω` reads its
+final `-εω` as one syllable), the scanner applies it **only** for words in a
+curated `_SYNIZESIS` lexicon — each entry test-enforced to be required by a real
+line that otherwise fails, and to actually coalesce two vowels (the same
+contribution-friendly, no-dead-entries discipline as the
+[syllabification exceptions](#syllabification)):
 
 ```python
-greek.scan_hexameter("μῆνιν ἄειδε θεὰ Πηληϊάδεω Ἀχιλῆος")
-# ScansionError: line does not scan as dactylic hexameter (17 syllables): ...
+greek.scan_hexameter("μῆνιν ἄειδε θεὰ Πηληϊάδεω Ἀχιλῆος").pattern
+# '—⏑⏑|—⏑⏑|——|—⏑⏑|—⏑⏑|—×'   — Πηληϊάδεω is in the lexicon, so the line scans
 ```
 
-Iambic and lyric metres, and automatic synizesis, remain out of scope for now.
+A line needing synizesis on a word **not** in the lexicon still raises
+`ScansionError` rather than guessing. Lyric metres remain out of scope for now.
 
 ## Phonology (reconstructed IPA)
 
