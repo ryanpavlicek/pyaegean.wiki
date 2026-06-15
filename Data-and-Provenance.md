@@ -517,8 +517,38 @@ apparatus through a load/export cycle.
 
 ## Your own corpus
 
-A scholar's own inscriptions get the full API (filter, query, DataFrames,
-citation, export) without writing a loader:
+### From a file you already have (`aegean import`)
+
+If your text is in a **plain `.txt` file, a folder of text files, or a CSV**, import it
+in one step — no Python required — and the result works with every corpus command:
+
+```bash
+aegean import myplato.txt -o myplato.json     # then: aegean stats myplato.json
+aegean import poems/ -o corpus.db --split line          # a folder, one doc per line
+aegean import rows.csv -o corpus.json --text-col line --id-col id
+```
+
+`--split` controls how a text file becomes documents: `whole` (default, one document,
+line breaks preserved), `paragraph` (one per blank-line block), or `line` (one per line).
+Greek/Koine text (`--script greek`, the default) is run through the Greek word tokenizer;
+other scripts split on whitespace. The same paths exist in Python:
+
+```python
+from aegean import io
+io.from_text_file("myplato.txt")                 # → Corpus
+io.from_text("ἐν ἀρχῇ ἦν ὁ λόγος", doc_id="john")
+io.from_text_dir("poems/", split="line")
+io.from_csv("rows.csv", text_col="line", id_col="id", meta_cols=["period"])
+```
+
+> `read_corpus` / the `CORPUS` argument deliberately load only pyaegean's own `.json`/`.db`
+> formats. A `.txt`/`.csv` is *imported* into that format first (the error message says so);
+> after `aegean import … -o corpus.json`, `corpus.json` is a first-class corpus everywhere.
+
+### From structured records (`Corpus.from_records`)
+
+For full control — explicit token kinds, editorial status, variant readings — build from
+dict records:
 
 ```python
 import aegean
