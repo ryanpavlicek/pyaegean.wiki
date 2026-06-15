@@ -6,7 +6,7 @@ deeply on Greek and the Aegean world: a script-agnostic corpus data layer, the
 analytical methods from the Linear A Research Workbench, translation, and a
 pluggable multi-provider AI layer.
 
-> **Status: v0.8.1 (beta).** The API is close to stable but may still shift before 1.0.
+> **Status: v0.8.2 (beta).** The API is close to stable but may still shift before 1.0.
 > The script-agnostic core, Linear A, **Linear B** (Mycenaean Greek),
 > the **Cypriot syllabary** (Arcado-Cypriot Greek), and the undeciphered **Cypro-Minoan** script
 > complete the Aegean set — each deciphered script with a sign inventory, transliteration, and a
@@ -117,6 +117,11 @@ analysis cache; and the extended Pleiades alignment (33/56, coordinate-verified)
 full-text search (`aegean.db`, `Corpus.to_sql`); aeolic lyric scansion; an in-browser
 [Pyodide demo](https://ryanpavlicek.github.io/pyaegean/demo/); the `aegean workbench` local server;
 and an `aegean-mcp` Model Context Protocol server for agents.
+
+**New in v0.8.2:** a manipulate → save → export toolkit (`read_corpus`, `aegean.combine` / `aegean
+combine`, `query -o`, `aegean db add`, `--output/-o` on the analysis + AI commands); the offline
+**Greek work catalogue** (`greek.catalog()` / `aegean greek catalog`, ~1,778 loadable works); and a
+**file importer** (`aegean import` / `aegean.io.from_text*` for `.txt`/folder/CSV).
 
 **On the list next:**
 
