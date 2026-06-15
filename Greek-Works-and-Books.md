@@ -149,12 +149,53 @@ Notice the pattern: works by one author share the first half of the id. All four
 Sophocles plays are `tlg0011.tlg00x`; all four Plato dialogues here are
 `tlg0059.tlg0xx`. That's the `tlgAAAA` group at work.
 
+This is the curated short list. To search the **full** ~1,800-work canon in-package,
+use `catalog()` / `aegean greek catalog` — see [§3](#3-finding-any-other-work).
+
 ---
 
 ## 3. Finding any other work
 
 `load_work` accepts **any** Perseus canonical-greekLit / First1KGreek CTS id, not
-just the 25 above. To find the id for anything else:
+just the 25 above. There are two ways to find an id — a built-in search, and the
+official web browser.
+
+### The built-in catalogue — `catalog()` / `aegean greek catalog`
+
+pyaegean bundles a **complete discovery index** of every work that has a Greek
+(`-grc`) edition in those two collections — roughly **1,800 works**, far more than
+the 25 highlights in `popular_works()`. It is pure bundled metadata (id, author,
+English title, Greek title, source), so searching it needs **no network** and is
+instant. Anything it lists, `load_work` can fetch.
+
+```python
+from aegean import greek
+
+len(greek.catalog())                       # ~1778
+greek.catalog(author="plato")              # every Plato work in the open repos
+greek.catalog(title="Ἀντιγόνη")            # search by Greek title too
+greek.catalog("herodotus")                 # free-text across id/author/title
+greek.catalog(source="first1k")[:1]        # limit to one collection
+# → {'id': 'tlg0012.tlg001', 'author': 'Homer', 'title': 'Iliad',
+#    'greek_title': 'Ἰλιάς', 'source': 'perseus'}
+```
+
+From the shell:
+
+```bash
+aegean greek catalog --author plato        # filter by author
+aegean greek catalog sappho                # free-text query (a no-match is reported plainly)
+aegean greek catalog --author homer -o homer_works.csv   # save the matches
+```
+
+> **The catalogue is honest about coverage.** It lists exactly what these open
+> repositories actually hold at the pinned commit — not the entire theoretical
+> canon. Some authors whose Greek text isn't openly digitized there (e.g. Sappho)
+> simply won't appear; that's the same set `load_work` can reach, no surprises.
+
+### The Scaife Viewer (the web browser for these collections)
+
+For the canonical web view — or to confirm an edition — use Scaife:
 
 1. Go to the **Scaife Viewer**: **<https://scaife.perseus.org>**. This is the
    official browser for these exact collections.
