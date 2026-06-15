@@ -32,7 +32,7 @@ shown later on this page:
 | Quantity | Value |
 | --- | --- |
 | Inscriptions (documents) | **1,721** |
-| Distinct multi-sign words | **1,381** |
+| Word tokens (all multi-sign; 995 distinct) | **1,381** |
 | Tokens (words, numerals, logograms, separators) | **6,406** |
 | Signs in the inventory | **344** (the full Unicode Linear A block) |
 | Signs with an assigned sound value | **47** |

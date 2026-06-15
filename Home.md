@@ -121,7 +121,6 @@ and an `aegean-mcp` Model Context Protocol server for agents.
 **On the list next:**
 
 - A smaller neural model (selective quantization, optional GPU execution), held to the same accuracy gate
-- A NonCommercial PROIEL-trained model variant (opt-in, separately labelled)
 - SigLA apparatus decoding; richer `load_work` addressing across more of the Perseus / First1KGreek canon
 - Wider gazetteer / Pleiades coverage
 
