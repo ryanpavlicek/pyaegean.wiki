@@ -18,6 +18,15 @@ Both fetch their text once to a local cache and then work offline, and both retu
 the same standard `Corpus` object you get everywhere else in pyaegean. Once a work
 is loaded, everything on [Greek NLP](Greek-NLP) applies to it.
 
+> **A work id works everywhere now.** As of 0.8.2 you can hand a Greek work id
+> straight to almost any `aegean` command — no Python required. `aegean stats
+> tlg0012.tlg001`, `aegean export tlg0012.tlg002 -f csv -o odyssey.csv`, and
+> `aegean db build tlg0012.tlg001 -o iliad.db` all resolve the id through
+> `load_work` for you. Anywhere a command takes a `CORPUS` argument it now accepts
+> a registered id (`lineara`, `nt`, …), a Greek work id (`tlg0012.tlg001`), a path
+> to a saved `.json`/`.db` corpus, or `-` for JSON on stdin. [§5](#5-put-works-into-a-database)
+> below puts that to work.
+
 > New to all this? Start with [Getting Started](Getting-Started), then the
 > [Tutorial](Tutorial) — it walks through loading the Iliad end to end. For the
 > command-line forms, see [CLI](CLI); for the licences and cache details, see
@@ -285,7 +294,158 @@ while the apparatus stays available.
 
 ---
 
-## 5. The Greek New Testament — `load_nt()`
+## 5. Put works into a database
+
+Loading a work re-fetches and re-parses it every run. For anything you'll come back
+to — searching it, joining it with another work, sharing it — write it once into a
+**SQLite database** and read from that. The database carries the documents and their
+tokens, plus an FTS5 full-text index, so searches are instant and need no network.
+
+The key change in 0.8.2 is that `aegean db build` (and `combine`, `stats`, `export`,
+… — anything taking a `CORPUS`) accepts a **Greek work id directly**, so you can do
+all of this without writing a line of Python.
+
+### One work → one database
+
+```bash
+aegean db build tlg0012.tlg001 -o iliad.db
+# fetches/parses the Iliad once, then:  wrote 24 documents to iliad.db
+```
+
+`tlg0012.tlg001` is resolved through `load_work` for you (network on first use, then
+the cache). Add `--no-fts` to skip the full-text index if you only want the raw
+tables.
+
+The Python equivalent — load it yourself, then save:
+
+```python
+from aegean import greek
+greek.load_work("tlg0012.tlg001").to_sql("iliad.db")   # fts=True by default
+```
+
+### All of Homer in one database — `combine`
+
+`aegean combine` merges several corpora into a single saved corpus. Each source is
+resolved like any other corpus argument, so two work ids become one database:
+
+```bash
+aegean combine tlg0012.tlg001 tlg0012.tlg002 -o homer.db
+# wrote 48 documents to homer.db (merged 2 sources)
+```
+
+That's the Iliad (24 books) and the Odyssey (24 books) — all of Homer — in one
+file. Write `-o homer.json` instead for a portable JSON corpus rather than a
+database. The merged corpus's provenance names **every** source it was built from,
+so the trail back to Perseus stays intact.
+
+If two sources share a document id, `--on-conflict` decides what happens —
+`error` (the default, refuse and tell you), `first`, `last`, or `suffix` (keep both,
+disambiguating the later id):
+
+```bash
+aegean combine a.json b.json -o merged.db --on-conflict last
+```
+
+The same thing in Python — `combine([...])`, or `Corpus.merge(*others)`:
+
+```python
+from aegean import greek, combine
+
+iliad   = greek.load_work("tlg0012.tlg001")
+odyssey = greek.load_work("tlg0012.tlg002")
+
+homer = combine([iliad, odyssey])          # dedupe="error" by default
+len(homer)                                  # 48
+homer.provenance.source                     # 'Merged corpus (aegean.combine)'
+homer.to_sql("homer.db")
+
+# equivalently, from one corpus:
+homer = iliad.merge(odyssey, dedupe="error")
+```
+
+### Search the database — `db search`
+
+Once it's a database, full-text search is one command and needs no network. It
+prints the document, the token position, and the matched text:
+
+```bash
+aegean db search homer.db μῆνιν
+```
+
+```
+ 'μῆνιν' in homer.db
+┌────────────────┬─────┬───────┐
+│ doc            │ pos │ text  │
+├────────────────┼─────┼───────┤
+│ tlg0012.tlg001:1 │ 0 │ μῆνιν │
+└────────────────┴─────┴───────┘
+```
+
+`μῆνιν` — "wrath", the very first word of the Iliad. Add `--limit N` to cap hits
+(default 50) or `--json` for machine-readable output. The query is a literal token
+or phrase, matched through the FTS5 index.
+
+(Here it is on a small offline corpus, so you can run it yourself end to end:)
+
+```bash
+aegean db build lineara -o lineara.db        # wrote 1721 documents to lineara.db
+aegean db search lineara.db KU-RO --limit 3
+#  'KU-RO' in lineara.db
+#  ┌───────┬─────┬───────┐
+#  │ doc   │ pos │ text  │
+#  ├───────┼─────┼───────┤
+#  │ HT9a  │ 25  │ KU-RO │
+#  │ HT9b  │ 20  │ KU-RO │
+#  │ HT11a │ 7   │ KU-RO │
+#  └───────┴─────┴───────┘
+```
+
+### Grow an existing database — `db add`
+
+To extend a database you've already built — say you started with the Iliad and now
+want the Odyssey in the same file — `db add` **upserts** the new source: documents
+whose id already exists are replaced, new ids are added, and the FTS index is
+refreshed.
+
+```bash
+aegean db build tlg0012.tlg001 -o homer.db   # start with the Iliad
+aegean db add  tlg0012.tlg002 -o homer.db    # added/updated 24 documents in homer.db
+```
+
+The source can be a work id, a registered corpus id, a `.json`/`.db` file, or `-`.
+In Python it's the `append=True` flag on either saver:
+
+```python
+from aegean import greek
+
+greek.load_work("tlg0012.tlg001").to_sql("homer.db")              # build
+greek.load_work("tlg0012.tlg002").to_sql("homer.db", append=True) # upsert in
+```
+
+### Taking just part of a corpus — `subset`
+
+`Corpus.subset(ids)` returns a new corpus with only the documents you name — handy
+before saving or combining. It records a `subset: N of M documents by id` note in
+the provenance so the slice stays honest:
+
+```python
+from aegean import greek
+
+iliad = greek.load_work("tlg0012.tlg001")
+books_1_3 = iliad.subset([f"tlg0012.tlg001:{n}" for n in (1, 2, 3)])
+len(books_1_3)                       # 3
+books_1_3.provenance.notes[-1]       # '...subset: 3 of 24 documents by id'
+books_1_3.to_sql("iliad_opening.db")
+```
+
+> **The reverse direction, too.** A `query` over the inscription corpora can save
+> its matches as a reusable corpus: `aegean query lineara --where word-prefix=KU
+> -o ku_words.db` writes the matched inscriptions as a `.json`/`.db` you can then
+> `db search` or `combine`. See [CLI](CLI) for the full query language.
+
+---
+
+## 6. The Greek New Testament — `load_nt()`
 
 `greek.load_nt(...)` is the Koine counterpart to `load_work`. It returns a `Corpus`
 of the Greek NT (Nestle 1904) where **every token already carries gold
@@ -383,7 +543,7 @@ robinson_to_upos("A-NUI")     # 'NUM'    (indeclinable numeral)
 
 ---
 
-## 6. The 27 books and the names you can use
+## 7. The 27 books and the names you can use
 
 `nt_books()` lists every book in canonical order together with the abbreviations
 `load_nt` (and `gloss-nt`) will accept for it. It's **pure metadata — no download**.
@@ -455,7 +615,7 @@ books only.)
 
 ---
 
-## 7. What you can do once a work is loaded
+## 8. What you can do once a work is loaded
 
 Both loaders return a standard `Corpus`, so the rest of the toolkit just works:
 
@@ -475,7 +635,7 @@ tagging, lemmatization, and parsing — every one of those applies to a loaded w
 
 ---
 
-## 8. Reproducibility and provenance
+## 9. Reproducibility and provenance
 
 Each fetched work is **pinned to a specific upstream commit**, so the same id gives
 you the same text tomorrow. The commit is recorded on the corpus:
@@ -507,7 +667,7 @@ offline NT sample book). Full details are on [Data & Provenance](Data-and-Proven
 
 ---
 
-## 9. Limitations and honest notes
+## 10. Limitations and honest notes
 
 - **First use of a non-cached work needs the network.** After that it's read from
   the local cache and works offline. The one exception that's offline from the

@@ -35,10 +35,23 @@ you used lands in your paper's references. If you're brand new, start with
 | 19 | [Build a SQLite database and full-text search it](#19--build-a-sqlite-database-and-full-text-search-it) | any | no |
 | 20 | [Look up one sign in the inventory](#20--look-up-one-sign-in-the-inventory) | any syllabic | no |
 | 21 | [Lock down reproducibility (versions + sha256)](#21--lock-down-reproducibility-versions--sha256) | datasets | no |
+| 22 | [Put all of Homer in one searchable database](#22--put-all-of-homer-in-one-searchable-database) | Greek | yes (the works) |
+| 23 | [Save a stats or keyness table to CSV](#23--save-a-stats-or-keyness-table-to-csv) | any | no |
+| 24 | [Save a query as a reusable corpus, then reload it](#24--save-a-query-as-a-reusable-corpus-then-reload-it) | any | no |
 
 Throughout, the `--json` flag is your friend: every CLI command emits clean JSON
 on stdout, so you can pipe into [`jq`](https://jqlang.github.io/jq/) or load it
 straight into Python/pandas.
+
+One thing worth knowing before you start, because the last few recipes lean on
+it: **anywhere a command takes a corpus, it takes more than an id.** A registered
+id (`lineara`), a Greek work id (`tlg0012.tlg001`), a path to a saved `.json` or
+`.db` corpus, or `-` for JSON on stdin all work the same way — so you can build a
+database straight from a work (`aegean db build tlg0012.tlg001 -o iliad.db`), run
+`aegean stats iliad.json`, or `aegean export tlg0012.tlg002 -f csv -o odyssey.csv`
+without writing any Python. In Python the equivalent is
+`aegean.read_corpus(spec)`. That one rule is what lets recipes 22–24 chain
+commands together.
 
 ---
 
@@ -718,6 +731,174 @@ Paste `aegean --version` and the relevant lines of `aegean data versions` into
 your methods section and anyone can reconstruct the exact inputs. The cache
 location is overridable with `PYAEGEAN_CACHE`. See
 [Data & Provenance](Data-and-Provenance) and [Installation](Installation).
+
+## 22 · Put all of Homer in one searchable database
+
+*Both Homeric epics, fetched once, in a single SQLite file you can full-text
+search.* `combine` resolves each source like any corpus argument (here two Greek
+work ids), merges them, and writes one database; then `db search` runs over the
+whole thing:
+
+```bash
+aegean combine tlg0012.tlg001 tlg0012.tlg002 -o homer.db
+# wrote 48 documents to homer.db (merged 2 sources)
+
+aegean db search homer.db "μῆνιν" --limit 4
+#  doc                 pos    text
+#  tlg0012.tlg001:1    0      μῆνιν
+#  tlg0012.tlg001:1    613    μῆνιν
+#  tlg0012.tlg001:5    270    μῆνιν
+#  tlg0012.tlg001:5    3629   μῆνιν
+```
+
+(The Iliad and Odyssey are 24 books each, so the merged database holds 48
+documents; the doc id is the work id plus the book number.)
+
+The two works keep distinct document ids, so nothing collides; if they ever did,
+`--on-conflict first|last|suffix` decides what wins (the default is `error`, so a
+clash is loud rather than silent). The merged corpus records a provenance note
+that names **every** source, so `aegean cite homer.db` still credits both
+editions.
+
+Already built the database and want to fold in a third work later? `db add`
+upserts by document id — matching ids are replaced, new ones appended, the FTS5
+index refreshed — without rebuilding:
+
+```bash
+aegean db build tlg0012.tlg001 -o homer.db      # start with the Iliad
+aegean db add tlg0012.tlg002 -o homer.db        # then add the Odyssey
+# added/updated 24 documents in homer.db
+```
+
+The same moves in Python — `read_corpus` does the fetching, `combine` (or
+`Corpus.merge`) does the joining:
+
+```python
+import aegean
+
+homer = aegean.combine([
+    aegean.read_corpus("tlg0012.tlg001"),       # Iliad
+    aegean.read_corpus("tlg0012.tlg002"),       # Odyssey
+])
+print(len(homer.documents), "books")            # 48
+homer.to_sql("homer.db")                         # one searchable database
+print("merged" in homer.cite())                  # True — both sources named
+
+# Corpus.merge(*others, dedupe=...) is the method form; Corpus.subset(ids) is
+# the inverse, carving a named subset back out by document id.
+```
+
+The Greek-work fetch needs the network the first time (then it's cached); the
+`combine` / `merge` / `db add` mechanics themselves are offline. See
+[CLI → db](CLI) and [Greek NLP](Greek-NLP).
+
+## 23 · Save a stats or keyness table to CSV
+
+*Get a frequency or keyness table straight onto disk as a spreadsheet — no
+pandas, no jq, no copy-paste.* `stats`, `keyness`, `dispersion`, `search`, and
+the `analyze` family all take `--output/-o`; the extension decides the format
+(`.csv`, `.json`, or `.txt`):
+
+```bash
+aegean stats lineara --top 5 -o freq.csv
+```
+
+That writes a plain, stdlib CSV:
+
+```csv
+item,count
+KU-RO,37
+SA-RA₂,20
+KI-RO,16
+*411-VS,15
+A-TA-I-*301-WA-JA,11
+```
+
+Keyness writes the full table — counts, totals, G², log-ratio, p — one row per
+item, ready to sort in any spreadsheet:
+
+```bash
+aegean keyness lineara --site "Haghia Triada" --top 5 -o key.csv
+```
+
+```csv
+item,target_count,target_total,reference_count,reference_total,log_likelihood,log_ratio,p_value
+KU-RO,35,704,2,677,35.23079267167269,4.072863421882666,2.928562076939772e-09
+SA-RA₂,20,704,0,677,27.23397833629945,5.301132409555783,1.802626974304909e-07
+KI-RO,16,704,0,677,21.741443442187872,4.987974524296153,3.119782173367935e-06
+*411-VS,0,704,15,677,21.55806861667444,-5.010615905449176,3.432754272946782e-06
+A-TA-I-*301-WA-JA,0,704,11,677,15.775475780295547,-4.579981551119314,7.13210199579011e-05
+```
+
+Swap the extension for `.json` to get the same data as records, or `.txt` for the
+human-readable table you'd see on screen. The same `-o` is on the `ai` commands
+too (`aegean ai translate … -o out.json`), where the file keeps the exploratory
+label and grounding trace alongside the text — see [AI Layer](AI-Layer). See
+[Analysis](Analysis) and [CLI](CLI).
+
+## 24 · Save a query as a reusable corpus, then reload it
+
+*Run the [compound query](#12--build-a-compound-query-and-pipe-the-json) once,
+keep the matched inscriptions as their own corpus, and feed it to any later
+command.* `query --output` writes the hits as a `.json` or `.db` corpus —
+inscriptions only — and stamps a `subset:` provenance note so the saved file
+still cites the exact query that built it:
+
+```bash
+aegean query lineara --where word-prefix=KU -o ku.json
+# wrote 69 inscriptions to ku.json
+```
+
+Now `ku.json` *is* a corpus — every command that takes a corpus takes it
+(recall the rule at the top of the page):
+
+```bash
+aegean stats ku.json --top 5
+#  item        count
+#  KU-RO       37
+#  KI-RO       10
+#  KU-PA₃-NU   8
+#  SA-RU       6
+#  KU-NI-SU    5
+
+aegean cite ku.json
+# Godart, L. & Olivier, J.-P. (1976–1985). Recueil des inscriptions en linéaire A.
+#   — https://github.com/mwenge/lineara.xyz [subset: query(Word starts with: KU) → 69 documents]
+```
+
+Save to a `.db` instead and you get a full-text index in the same step, so the
+subset is searchable on its own:
+
+```bash
+aegean query lineara --where word-prefix=KU -o ku.db
+aegean db search ku.db "KU-RO" --limit 3
+#  doc     pos   text
+#  HT9a    25    KU-RO
+#  HT9b    20    KU-RO
+#  HT11a   7     KU-RO
+```
+
+In Python it's `QueryResults.to_corpus(source)` to build the subset and
+`read_corpus(path)` to reload it later:
+
+```python
+import aegean
+from aegean.analysis import FilterRow
+
+la = aegean.load("lineara")
+res = la.query([FilterRow("word-prefix", "KU")])   # QueryResults
+subset = res.to_corpus(la)                          # a real Corpus, with the subset: note
+print(len(subset.documents))                        # 69
+
+subset.to_json("ku.json")                          # ... later, in a fresh session ...
+again = aegean.read_corpus("ku.json")              # back as a Corpus
+print(again.cite().split("[")[-1])
+# subset: query(Word starts with: KU) → 69 documents]
+```
+
+Because the note travels with the file, a saved subset stays as citable as the
+full corpus it came from — exactly the reproducibility habit recipe 21 is built
+around. See [Analysis](Analysis) and [Data & Provenance](Data-and-Provenance).
 
 ---
 

@@ -14,17 +14,19 @@ aegean --version                # pyaegean 0.8.1
 If you only ran `pip install pyaegean`, the library works but the `aegean` command
 isn't installed until you add the `[cli]` extra.
 
-## Three conventions that hold everywhere
+## Conventions that hold everywhere
 
 | Convention | What it does | Example |
 |---|---|---|
 | **`--json`** | Print one machine-readable JSON document and nothing else, so results pipe into `jq`, files, or programs. Greek stays readable (`ensure_ascii=False`). | `aegean info lineara --json` |
 | **`-` reads stdin** | Anywhere a command takes a `TEXT` argument, `-` reads it from standard input, so commands compose. | `echo "μῆνιν" \| aegean greek lemmatize -` |
+| **A corpus arg is flexible** | Every corpus argument resolves the same way: a registered id, a **Greek work id** (`tlg0012.tlg001` → fetched & parsed), a path to a saved **`.json` or `.db`** corpus, or `-` for a `Corpus.to_json()` document on stdin. So `aegean stats iliad.json` and `aegean export tlg0012.tlg002 -f csv -o odyssey.csv` work with no Python. | `aegean stats lineara.json` |
 | **Exit codes** | `0` success · `1` a domain error (one line on stderr, prefixed `aegean:`) · `2` a usage error. | `aegean greek scan "λόγος"` → exit `1` |
 
 Every command and group answers `-h` / `--help`. The bundled, **offline-from-install**
 corpora are `lineara`, `linearb`, `cypriot`, `cyprominoan`, `greek`; three more
-download to the cache on first use: `damos`, `sigla`, `nt`.
+download to the cache on first use: `damos`, `sigla`, `nt`. The same `read_corpus(spec)`
+in Python resolves any of those forms: `aegean.read_corpus("iliad.json")`.
 
 ---
 
@@ -32,11 +34,11 @@ download to the cache on first use: `damos`, `sigla`, `nt`.
 
 | Group | Commands |
 |---|---|
-| **(top level)** | `info` `load` `show` `search` `query` `stats` `dispersion` `keyness` `cache` `balance` `cite` `export` `geo` `sign` `bridge` `plot` `workbench` |
+| **(top level)** | `info` `load` `show` `search` `query` `stats` `dispersion` `keyness` `cache` `balance` `cite` `export` `combine` `geo` `sign` `bridge` `plot` `workbench` |
 | **`greek`** | `normalize` `betacode` `strip` `tokenize` `syllabify` `accent` `quantities` `scan` `ipa` `tag` `lemmatize` `morph` `parse` `gloss` `gloss-nt` `pipeline` `work` `works` `nt-books` `eval` |
 | **`analyze`** | `distance` `align` `compare` `nearest` `assoc` `cooccur` `clusters` `structure` `hands` |
 | **`data`** | `list` `fetch` `versions` `cache` |
-| **`db`** | `build` `search` |
+| **`db`** | `build` `add` `search` |
 | **`geo`** | (top-level command — coordinates / GeoJSON) |
 | **`ai`** | `translate` `gloss` `hypotheses` `ask` `extract` `eval` `providers` |
 | **`workbench`** | (top-level command — serve the web UI) |
@@ -46,21 +48,25 @@ download to the cache on first use: `damos`, `sigla`, `nt`.
 
 ## Corpus & analysis (top level)
 
-Every corpus command takes a **corpus id** as its first argument and accepts `--json`.
+Every corpus command takes a **corpus** as its first argument (an id, a Greek work id,
+a `.json`/`.db` file, or `-`) and accepts `--json`. The analysis commands (`stats`,
+`dispersion`, `keyness`, `search`) also take **`-o/--output`** to write the result to a
+file — `.json` / `.csv` (stdlib, no pandas) / `.txt` by extension.
 
 | Command | What it does | Key flags | One-line example |
 |---|---|---|---|
 | `info` | Corpus overview: size, provenance, license, citation | `--json` | `aegean info lineara` |
 | `load` | Filter by metadata; list matches or export them | `--site --period --scribe --support -o/--output --limit` | `aegean load lineara --site "Haghia Triada"` |
 | `show` | One document: metadata + line-by-line tokens | `--json` | `aegean show lineara HT13` |
-| `search` | Words matching a wildcard sign pattern (`*` = one sign) | `--json` | `aegean search lineara "KU-*-RO"` |
-| `query` | Compound-query engine (AND/OR/NOT predicates) | `--where --output-kind --fields --limit` | `aegean query lineara --where "site-is=Zakros"` |
-| `stats` | Frequency table of words (or `--signs`) | `--signs --top` | `aegean stats lineara --signs --top 5` |
-| `dispersion` | How evenly an item spreads (Gries' DP) | `--signs --top --min-frequency` | `aegean dispersion lineara KU-RO` |
-| `keyness` | Characteristic items vs a reference (G² + log-ratio) | `--reference --site/... --signs --top --min-target` | `aegean keyness lineara --site Zakros` |
+| `search` | Words matching a wildcard sign pattern (`*` = one sign) | `-o/--output --json` | `aegean search lineara "KU-*-RO"` |
+| `query` | Compound-query engine (AND/OR/NOT predicates) | `--where --output-kind --fields -o/--output --limit` | `aegean query lineara --where "site-is=Zakros"` |
+| `stats` | Frequency table of words (or `--signs`) | `--signs --top -o/--output` | `aegean stats lineara --signs --top 5` |
+| `dispersion` | How evenly an item spreads (Gries' DP) | `--signs --top --min-frequency -o/--output` | `aegean dispersion lineara KU-RO` |
+| `keyness` | Characteristic items vs a reference (G² + log-ratio) | `--reference --site/... --signs --top --min-target -o/--output` | `aegean keyness lineara --site Zakros` |
 | `balance` | Accounting reconciliation (KU-RO / TO-SO vs items) | `--strict --json` | `aegean balance lineara HT13` |
 | `cite` | Cite the corpus, or the exact filtered subset | `--style --site/...` | `aegean cite lineara --site Zakros --style bibtex` |
 | `export` | Export to JSON / CSV / Parquet / EpiDoc / SQLite | `-f/--format -o/--output --level --site/...` | `aegean export lineara -f csv -o lineara.csv` |
+| `combine` | Merge several corpora into one and save it | `-o/--output --on-conflict` | `aegean combine tlg0012.tlg001 tlg0012.tlg002 -o homer.db` |
 | `geo` | Find-site coordinates; GeoJSON with `-o` | `--level -o/--output --json` | `aegean geo lineara` |
 | `sign` | Look up one sign: glyph, codepoint, sound value | `--json` | `aegean sign lineara KU --json` |
 | `bridge` | Read a deciphered syllabic word as Greek | `--json` | `aegean bridge linearb po-me` |
@@ -123,6 +129,16 @@ aegean bridge linearb po-me
 # po-me → ποιμήν   (shepherd)
 ```
 
+Add `-o FILE` to `stats`, `dispersion`, `keyness`, or `search` to write the result
+straight to disk (the format follows the extension; the table still prints unless you
+also pass `--json`):
+
+```bash
+aegean stats lineara --top 3 -o counts.csv        # item,count
+aegean keyness lineara --site Zakros -o key.json  # full result set, as JSON
+aegean dispersion lineara --top 5 -o dp.txt       # tab-separated rows
+```
+
 ### `query` — queryable fields
 
 Build a query from repeated `--where field=value` rows. Rows **AND** by default;
@@ -134,6 +150,18 @@ always emits the full result set, so a pipeline never silently loses rows.
 aegean query lineara --where "site-is=Haghia Triada" --where "or:word-prefix=KU" \
        --output-kind words --json
 ```
+
+`query -o out.json` (or `.db`) saves the **matched inscriptions** as a reusable corpus —
+a `subset:` provenance note records that it's a slice. (`-o` works on the inscription
+output only.) So a query becomes the input to anything else:
+
+```bash
+aegean query lineara --where "site-is=Zakros" -o zakros.json
+#   → wrote 53 inscriptions to zakros.json
+aegean stats zakros.json --top 3            # …then analyse just that subset
+```
+
+In Python: `QueryResults.to_corpus(source)`.
 
 | field | scope | kind |
 |---|---|---|
@@ -172,6 +200,34 @@ aegean export lineara -f sqlite -o lineara.db     # same DB as `aegean db build`
 
 `--level token` (csv/parquet) emits one row per token and spreads per-token
 annotations — the Greek NT's lemma / morph / Strong's / gloss — into columns.
+
+### `combine` — merge corpora into one
+
+`combine SRC... -o out.json|.db` stitches two or more corpora into a single saved
+corpus. Each source resolves like any corpus argument (id, work id, `.json`/`.db` file,
+or `-`), so you can fold fetched Greek works and your own files together. The merged
+provenance names every source.
+
+```bash
+aegean combine lineara linearb -o aegean.json
+#   → wrote 1739 documents to aegean.json (merged 2 sources)
+
+# all of Homer in one queryable database, no Python:
+aegean combine tlg0012.tlg001 tlg0012.tlg002 -o homer.db
+#   → wrote … documents to homer.db (merged 2 sources)
+```
+
+`--on-conflict` decides what happens when an id appears in more than one source:
+
+| `--on-conflict` | duplicate id behaviour |
+|---|---|
+| `error` (default) | stop with a clear message — nothing is written |
+| `first` | keep the first source's document |
+| `last` | keep the last source's document |
+| `suffix` | keep both, suffixing the later id so it stays unique |
+
+In Python: `aegean.combine([c1, c2], dedupe="error")`, `Corpus.merge(*others,
+dedupe="first")`, and `Corpus.subset(ids)` for the inverse (pull a named slice out).
 
 ### `plot` — figure kinds (`[viz]` extra)
 
@@ -434,11 +490,11 @@ evidence to weigh, not conclusions. Method notes are on [Analysis](Analysis).
 | `align` | Per-position phonetic alignment | `--json` | `aegean analyze align KU-RO KI-RO` |
 | `compare` | Compare two words **across** scripts by sound | `--script-a --script-b --fold-aspiration --json` | `aegean analyze compare po-me ποιμήν` |
 | `nearest` | Rank a corpus's words by closeness to WORD | `--script-a --fold-aspiration --top --json` | `aegean analyze nearest qa-si-re-u greek` |
-| `assoc` | Doc-level association: χ², G², Fisher, PMI | `--json` | `aegean analyze assoc lineara KU-RO KI-RO` |
-| `cooccur` | Words sharing a document with WORD, ranked | `--top --json` | `aegean analyze cooccur lineara KU-RO` |
-| `clusters` | Stems with productive-suffix derivations | `--min-size --top --json` | `aegean analyze clusters lineara` |
+| `assoc` | Doc-level association: χ², G², Fisher, PMI | `-o/--output --json` | `aegean analyze assoc lineara KU-RO KI-RO` |
+| `cooccur` | Words sharing a document with WORD, ranked | `--top -o/--output --json` | `aegean analyze cooccur lineara KU-RO` |
+| `clusters` | Stems with productive-suffix derivations | `--min-size --top -o/--output --json` | `aegean analyze clusters lineara` |
 | `structure` | Heuristic doc categories (accounting/libation/…) | `--json` | `aegean analyze structure lineara` |
-| `hands` | Scribal-hand profiles / keyness (e.g. DAMOS) | `--hand --top --min-docs --signs --json` | `aegean analyze hands damos` |
+| `hands` | Scribal-hand profiles / keyness (e.g. DAMOS) | `--hand --top --min-docs --signs -o/--output --json` | `aegean analyze hands damos` |
 
 ### Verified examples
 
@@ -465,7 +521,12 @@ aegean analyze cooccur lineara KU-RO --top 5
 
 aegean analyze structure lineara
 # accounting 134 · libation 15 · list 7 · text 2 · other 1563   (heuristic census)
+
+aegean analyze cooccur lineara KU-RO --top 5 -o cooccur.csv   # save the ranking
 ```
+
+`assoc`, `cooccur`, `clusters`, and `hands` take the same `-o FILE` (`.json` / `.csv`
+/ `.txt`) as the top-level analysis commands.
 
 `compare` / `nearest` script options (`--script-a` / `--script-b`): `greek`,
 `lineara`, `linearb`, `cypriot`. `--fold-aspiration` maps θ/φ/χ → t/p/k, which is
@@ -536,6 +597,7 @@ full-text index) and search it.
 | Command | What it does | Key flags | One-line example |
 |---|---|---|---|
 | `build` | Write a corpus to a SQLite DB | `-o/--output --no-fts` | `aegean db build lineara -o lineara.db` |
+| `add` | Upsert another corpus into an existing DB | `-o/--output` | `aegean db add cypriot -o lineara.db` |
 | `search` | Full-text search a corpus DB's tokens | `--limit --json` | `aegean db search lineara.db KU-RO` |
 
 ```bash
@@ -547,8 +609,22 @@ aegean db search lineara.db KU-RO --limit 3
 #   HT11a  7    KU-RO
 ```
 
+`build`'s corpus argument is any of the usual forms (id, work id, `.json`/`.db` file,
+`-`), so `aegean db build tlg0012.tlg001 -o iliad.db` builds straight from a Greek work.
+
+`db add SRC -o existing.db` grows a database in place: it **upserts by document id** — a
+matching id is replaced, new ids are added, and the FTS index is refreshed. It's the
+incremental sibling of `combine`:
+
+```bash
+aegean db build lineara -o aegean.db    # start the database
+aegean db add cypriot   -o aegean.db    # → "added/updated 2 documents in aegean.db"
+```
+
 `--no-fts` skips the full-text index. `aegean export CORPUS -f sqlite -o file.db`
-writes the same database. Load it back in Python with `Corpus.from_sql(path)`.
+writes the same database. In Python the same upsert is `corpus.to_sql(path,
+append=True)` (or `aegean.db.to_sqlite(corpus, path, append=True)`); load a DB back with
+`Corpus.from_sql(path)`.
 
 ---
 
@@ -564,11 +640,11 @@ hard limits: [Limitations](Limitations).
 | Command | What it does | Key flags | One-line example |
 |---|---|---|---|
 | `providers` | List the registered AI providers | `--json` | `aegean ai providers` |
-| `translate` | Hybrid translation (local grounding → LLM) | `--script --target --provider --model --trace --json` | `aegean ai translate "ἐν ἀρχῇ ἦν ὁ λόγος"` |
-| `gloss` | Interlinear word-by-word gloss | `--source --provider --model --trace --json` | `aegean ai gloss "μῆνιν ἄειδε θεά"` |
-| `hypotheses` | Cautious decipherment hypotheses (strictly exploratory) | `--corpus --provider --model --trace --json` | `aegean ai hypotheses "A-TA-I-*301-WA-JA" --corpus lineara` |
-| `ask` | Answer strictly from the supplied grounding | `--corpus --provider --model --trace --json` | `aegean ai ask "What is KU-RO?" --corpus lineara` |
-| `extract` | Structured (JSON) extraction, ready to pipe | `--fields --instruction --corpus --provider --model --json` | `aegean ai extract "OLE S 1" --fields commodity,amount` |
+| `translate` | Hybrid translation (local grounding → LLM) | `--script --target --provider --model --trace -o/--output --json` | `aegean ai translate "ἐν ἀρχῇ ἦν ὁ λόγος"` |
+| `gloss` | Interlinear word-by-word gloss | `--source --provider --model --trace -o/--output --json` | `aegean ai gloss "μῆνιν ἄειδε θεά"` |
+| `hypotheses` | Cautious decipherment hypotheses (strictly exploratory) | `--corpus --provider --model --trace -o/--output --json` | `aegean ai hypotheses "A-TA-I-*301-WA-JA" --corpus lineara` |
+| `ask` | Answer strictly from the supplied grounding | `--corpus --provider --model --trace -o/--output --json` | `aegean ai ask "What is KU-RO?" --corpus lineara` |
+| `extract` | Structured (JSON) extraction, ready to pipe | `--fields --instruction --corpus --provider --model -o/--output --json` | `aegean ai extract "OLE S 1" --fields commodity,amount` |
 | `eval` | Grounded-generation fidelity eval | `--provider --model --json` | `aegean ai eval --provider anthropic` |
 
 ```bash
@@ -585,6 +661,17 @@ aegean ai extract "OLE S 1" --fields commodity,amount     # → {"commodity":"OL
 overrides the model. `--corpus NAME` grounds the answer on that corpus's frequent
 words. `--trace` prints the grounding provenance under the answer, so you can audit
 exactly what the model was (and wasn't) told. `extract` always prints JSON.
+
+`-o FILE` saves the run for later: `.json` keeps the text **plus its provenance and
+grounding** (and the exploratory label is preserved on disk), while `.txt` writes the
+labeled text. In Python the same record round-trips via
+`ExploratoryResult.to_dict()` / `to_json()` / `from_dict()`.
+
+```bash
+# heavy (needs a provider + key); save the audit trail next to the answer:
+aegean ai ask "What is KU-RO?" --corpus lineara -o answer.json   # text + grounding
+aegean ai translate "KU-RO 130" --script lineara -o draft.txt    # labeled text
+```
 
 ---
 
@@ -620,6 +707,14 @@ aegean data versions --json > data-versions.json
 # Map a word's distribution and cite the exact subset you used
 aegean geo lineara --output sites.geojson
 aegean cite lineara --site "Zakros" --style bibtex >> paper.bib
+
+# Save a query subset, then analyse just that slice — no Python in between
+aegean query lineara --where "site-is=Zakros" -o zakros.json
+aegean stats zakros.json --top 10 -o zakros-counts.csv
+
+# Build one database from several sources, growing it as you go
+aegean combine lineara linearb -o aegean.db   # both scripts in one DB
+aegean db add cypriot -o aegean.db            # add a third later (upsert by id)
 ```
 
 More worked pipelines are on [Recipes](Recipes).

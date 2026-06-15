@@ -174,6 +174,99 @@ verified fact.
 
 ---
 
+## Saving AI results
+
+An exploratory result is worth keeping — a draft translation to revise, a set of
+hypotheses to weigh, an extraction to feed a pipeline. The whole point of the
+label and the grounding is that they should *survive on disk*, so a saved result
+can never be mistaken later for a verified fact.
+
+### From the CLI: `--output / -o`
+
+Every generative command — `translate`, `gloss`, `hypotheses`, `ask`,
+`extract` — takes `--output PATH` (short `-o`). The extension decides the format:
+
+- **`.json`** writes the full result: the text, the provider/model/prompt
+  provenance, every grounding item, any parsed `data`, **and the `exploratory`
+  flag** — the same shape as `ExploratoryResult.to_dict()`.
+- **`.txt`** writes the `labeled()` text — the human-readable answer with its
+  `[EXPLORATORY · …]` tag baked in at the top of the file.
+
+```bash
+# the full machine-readable result, exploratory flag and grounding included
+aegean ai hypotheses "KU-RO" --corpus lineara -o kuro.json
+
+# the labeled answer as plain text, ready to paste into notes
+aegean ai translate "ἦν ὁ λόγος" --script greek -o logos.txt
+```
+
+The label is never dropped. A `.txt` file opens with the tag on the first line:
+
+```text
+[EXPLORATORY · decipher · anthropic/claude-sonnet-4-6]
+KU-RO most likely marks a running total of the preceding entries.
+```
+
+…and a `.json` file carries the `"exploratory": true` field plus a small
+`_meta` header so a reader (or a script) can tell at a glance what it is:
+
+```json
+{
+  "_meta": { "tool": "pyaegean", "type": "ExploratoryResult", "schemaVersion": 1 },
+  "kind": "decipher",
+  "text": "KU-RO most likely marks a running total of the preceding entries.",
+  "provider": "anthropic",
+  "model": "claude-sonnet-4-6",
+  "prompt_version": "2026.06-v1",
+  "exploratory": true,
+  "grounding": [
+    { "content": "KU-RO (×37)", "source": "corpus:lineara", "ref": "KU-RO" }
+  ],
+  "data": null
+}
+```
+
+Any other extension is refused with a clear message — use `.json` or `.txt`.
+Without `-o`, the commands behave exactly as before (labeled text to the
+terminal, or `--json` to stdout).
+
+### From Python: `to_dict` / `to_json` / `from_dict`
+
+Every `ExploratoryResult` serializes itself, so you can save one from a script
+and load it back later — round-trip clean, with the exploratory flag intact.
+
+```python
+from aegean.ai import ExploratoryResult, GroundingItem
+
+# r is any ExploratoryResult — e.g. from ai.decipher_hypotheses(...)
+r.to_dict()       # a stable, JSON-ready dict (the _meta header, text, provenance,
+                  #   grounding, parsed data, and exploratory=True)
+r.to_json()       # the same as a JSON string
+r.to_json("kuro.json")   # …or write it straight to a file (returns None)
+```
+
+`from_dict` reverses it exactly — the text, the grounding, and the
+`exploratory` flag all come back:
+
+```python
+import json
+from aegean.ai import ExploratoryResult
+
+data = json.loads(open("kuro.json", encoding="utf-8").read())
+r2 = ExploratoryResult.from_dict(data)
+
+r2.exploratory          # True — preserved on disk, never silently dropped
+r2.labeled()            # the tagged text, ready to show a human again
+r2 == r                 # True — a faithful round-trip
+```
+
+The flag riding through the save and load is deliberate: a result you wrote out
+last week is still a labeled hypothesis when you read it back, not something that
+has quietly graduated into a fact. See [Limitations](Limitations) for why that
+matters.
+
+---
+
 ## Capabilities
 
 All capabilities accept an optional `client=` (defaults to a fresh Anthropic
@@ -592,16 +685,18 @@ keeps cost down and makes notebooks reproducible.
 | Command | Purpose | Key options |
 | --- | --- | --- |
 | `aegean ai providers` | List registered providers | `--json` |
-| `aegean ai translate TEXT` | Hybrid translation | `--script`, `--target`, `--provider`, `--model`, `--trace`, `--json` |
-| `aegean ai gloss TEXT` | Word-by-word gloss | `--source`, `--provider`, `--model`, `--trace`, `--json` |
-| `aegean ai hypotheses TEXT` | Decipherment hypotheses | `--corpus`, `--provider`, `--model`, `--trace`, `--json` |
-| `aegean ai ask QUESTION` | Answer over grounding | `--corpus`, `--provider`, `--model`, `--trace`, `--json` |
-| `aegean ai extract TEXT` | Structured JSON | `--fields`, `--instruction`, `--corpus`, `--provider`, `--model`, `--json` |
+| `aegean ai translate TEXT` | Hybrid translation | `--script`, `--target`, `--provider`, `--model`, `--output/-o`, `--trace`, `--json` |
+| `aegean ai gloss TEXT` | Word-by-word gloss | `--source`, `--provider`, `--model`, `--output/-o`, `--trace`, `--json` |
+| `aegean ai hypotheses TEXT` | Decipherment hypotheses | `--corpus`, `--provider`, `--model`, `--output/-o`, `--trace`, `--json` |
+| `aegean ai ask QUESTION` | Answer over grounding | `--corpus`, `--provider`, `--model`, `--output/-o`, `--trace`, `--json` |
+| `aegean ai extract TEXT` | Structured JSON | `--fields`, `--instruction`, `--corpus`, `--provider`, `--model`, `--output/-o`, `--json` |
 | `aegean ai eval` | Grounding-fidelity eval | `--provider`, `--model`, `--json` |
 
 Shared conventions (see [CLI](CLI)): a `TEXT` argument of `-` reads stdin; `--json`
-prints one machine-readable document and nothing else; `--provider` defaults to
-`anthropic`. The `--json` form of a generative command emits the full result:
+prints one machine-readable document and nothing else; `--output/-o` saves the
+result to a file (`.json` or `.txt` — see [Saving AI results](#saving-ai-results));
+`--provider` defaults to `anthropic`. The `--json` form of a generative command
+emits the full result:
 
 ```bash
 aegean ai ask "What does KU-RO mark?" --corpus lineara --json

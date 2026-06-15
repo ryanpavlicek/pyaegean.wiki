@@ -13,6 +13,13 @@ Every example below was run against the installed package; the output shown is
 the real output. Where a feature has both a Python API and a CLI command, you
 get both.
 
+As of 0.8.2 the CLI is a first-class way in: **every `aegean` corpus argument
+accepts any source** — a registered id, a Greek work id, a path to a saved
+`.json` or `.db` corpus, or `-` for JSON on stdin — and you can **combine**,
+**slice**, and **save** corpora and results without writing a line of Python.
+The universal resolver is [`aegean.read_corpus`](#aegeanread_corpus--one-resolver-for-any-source);
+combining/slicing is [`merge`/`subset`/`combine`](#combining-and-slicing-corpora).
+
 ## The layered design
 
 pyaegean is built in **strict, downward-only layers**. Higher layers import
@@ -244,6 +251,101 @@ c = aegean.load("lineara")
 c.fingerprint()[:16]                   # '288e80c493eb478b'
 c.cache_key() == c.fingerprint()       # True (cache_key is an alias)
 ```
+
+### `aegean.read_corpus` — one resolver for any source
+
+`aegean.load(id)` takes a registered id. `aegean.read_corpus(spec)` is the
+generalization: it figures out what `spec` *is* and loads it. It's the same
+resolver every `aegean` CLI command uses for its corpus argument, so anything
+that works on the command line works here, and vice versa. The precedence is:
+
+1. `"-"` reads a JSON corpus from **stdin**; an inline string starting with `{`
+   is parsed directly (the output of `Corpus.to_json`).
+2. an exact **registered id** (`"lineara"`, `"damos"`, `"nt"`, …) — a registered
+   id always wins over a same-named file.
+3. a **Greek work id** like `"tlg0012.tlg001"` → fetched via
+   `aegean.greek.load_work` (network on first use, then cached).
+4. a **file path**: `.json` → `Corpus.from_json`; `.db` / `.sqlite` /
+   `.sqlite3` → `Corpus.from_sql`.
+
+Nothing matched raises `CorpusNotFound` (a `ValueError`) that lists the accepted
+forms.
+
+```python
+import aegean
+aegean.read_corpus("lineara")          # registered id → the bundled corpus
+aegean.read_corpus("ht.json")          # a saved lossless JSON corpus
+aegean.read_corpus("homer.db")         # a SQLite corpus on disk
+# aegean.read_corpus("tlg0012.tlg001") # the Iliad, fetched then cached
+```
+
+The practical payoff is on the CLI — every command's corpus argument is a
+`read_corpus` spec, so the Greek works, your saved subsets, and stdin pipes are
+all in scope with no Python:
+
+```bash
+aegean stats     ht.json                       # a saved JSON subset
+aegean db build  tlg0012.tlg001 -o iliad.db    # build a DB straight from a work id
+aegean export    tlg0012.tlg002 -f csv -o odyssey.csv
+python -c "import aegean; print(aegean.load('lineara').filter(site='Zakros').to_json())" \
+  | aegean stats -                             # JSON corpus piped on stdin
+```
+
+### Combining and slicing corpora
+
+Two corpora become one with `merge`; pick out documents by id with `subset`.
+Both keep the provenance honest — the result cites every source (and names the
+slice).
+
+```python
+import aegean
+a = aegean.Corpus.from_records([{"id": "A1", "text": "KU-RO 10"},
+                                {"id": "A2", "text": "A-DU 5"}], script_id="lineara")
+b = aegean.Corpus.from_records([{"id": "B1", "text": "SA-RA2 3"}], script_id="lineara")
+
+m = a.merge(b)                          # documents concatenated, in order
+print([d.id for d in m])               # ['A1', 'A2', 'B1']
+print(m.cite("plain"))
+# Merged corpus of: User-supplied corpus (Corpus.from_records); User-supplied corpus (Corpus.from_records) [merged: 2 corpora → 3 documents]
+
+s = m.subset(["A1", "B1"])             # id-based counterpart to filter()
+print([d.id for d in s])               # ['A1', 'B1']
+```
+
+`Corpus.merge(*others, dedupe=...)` controls duplicate ids across the inputs:
+
+| `dedupe` | Behaviour on a colliding id |
+|---|---|
+| `"error"` (default) | raise, listing the collisions — the safe default |
+| `"first"` / `"last"` | keep that occurrence, drop the other |
+| `"suffix"` | rename later collisions `id#2`, `id#3`, … |
+
+```python
+a = aegean.Corpus.from_records([{"id": "X1", "text": "KU-RO 10"}], script_id="lineara")
+b = aegean.Corpus.from_records([{"id": "X1", "text": "A-DU 5"}], script_id="lineara")
+a.merge(b)                  # ValueError: duplicate document ids across corpora: X1; …
+a.merge(b, dedupe="last")   # keeps b's X1
+a.merge(b, dedupe="suffix") # ids become ['X1', 'X1#2']
+```
+
+When the inputs share a `script_id` the merged corpus keeps it and the first
+input's sign inventory; mixed scripts give `script_id="mixed"` and no inventory.
+
+`aegean.combine([...])` is the module-level form (a list instead of `self` +
+varargs), and the CLI `aegean combine` resolves each source with `read_corpus`,
+merges, and saves to `.json` or `.db` in one step:
+
+```bash
+# all of Homer in one database, straight from two work ids
+aegean combine tlg0012.tlg001 tlg0012.tlg002 -o homer.db
+
+# merge two saved subsets; --on-conflict mirrors the dedupe modes
+aegean combine ht.json zakros.json -o crete.json
+# wrote 1163 documents to crete.json (merged 2 sources)
+```
+
+`aegean combine` takes `--on-conflict {error|first|last|suffix}` (default
+`error`) for duplicate ids, and the merged provenance names every source.
 
 ---
 
@@ -489,6 +591,37 @@ print(res.description)
 A `QueryResults` carries the corpus's provenance and a one-line filter summary,
 so it cites the **exact result set** — `res.cite("plain" | "bibtex" | "apa")`.
 
+### Saving a query as a reusable corpus
+
+`QueryResults.to_corpus(source)` turns an `output="inscriptions"` result back
+into a `Corpus` — the matched inscriptions, carrying `source`'s sign inventory
+and script id, with a `subset:` provenance note that names the query. From there
+it's an ordinary corpus: serialize it, query it again, hand it to any tool.
+
+```python
+import aegean
+from aegean.analysis import FilterRow
+
+c = aegean.load("lineara")
+res = c.query([FilterRow("site-is", "Haghia Triada"),
+               FilterRow("word-prefix", "KU")], output="inscriptions")
+sub = res.to_corpus(c)
+print(len(sub))                        # 55
+sub.to_json("ku_at_ht.json")           # now a reusable corpus on disk
+```
+
+(A `words`-only result has no inscriptions, so it yields an empty corpus — query
+with `output="inscriptions"` if you want to save the slice.)
+
+From the shell, `aegean query ... -o out.json|.db` does the same — it writes the
+matched inscriptions as a corpus (inscriptions output only):
+
+```bash
+aegean query lineara --where site-is="Haghia Triada" --where word-prefix=KU \
+                     -o ku_at_ht.json
+# wrote 55 inscriptions to ku_at_ht.json
+```
+
 ### From the shell
 
 `aegean query` mirrors all of this. Each `--where field=value` is ANDed with the
@@ -572,6 +705,41 @@ aegean db search lineara.db KU-RO --limit 3
 
 You can also reach SQLite through the unified exporter: `aegean export CORPUS -f
 sqlite -o lineara.db`.
+
+### Appending to an existing database
+
+`to_sql(..., append=True)` (and `db.to_sqlite(..., append=True)`) **upserts**
+documents into a database that already exists: a document whose id is already
+present is replaced, new ids are added, and the FTS index is refreshed so search
+sees the change. It's how you grow a database incrementally without rebuilding.
+
+```python
+import aegean, aegean.db as db
+a = aegean.Corpus.from_records([{"id": "A1", "text": "KU-RO 10"}], script_id="lineara")
+b = aegean.Corpus.from_records([{"id": "A1", "text": "A-DU 5"},     # same id → replaced
+                                {"id": "B1", "text": "SA-RA2 3"}],  # new id  → added
+                               script_id="lineara")
+
+a.to_sql("corpus.db")                  # build
+db.to_sqlite(b, "corpus.db", append=True)   # or b.to_sql("corpus.db", append=True)
+
+back = aegean.Corpus.from_sql("corpus.db")
+print(sorted(d.id for d in back))      # ['A1', 'B1']
+print(back.get("A1").tokens[0].text)   # 'A-DU'  (the appended copy won)
+db.search("corpus.db", "A-DU")         # [('A1', 0, 'A-DU')]  (FTS refreshed)
+```
+
+The CLI mirror is `aegean db add SRC -o existing.db`, where `SRC` is any
+`read_corpus` spec:
+
+```bash
+aegean db build  tlg0012.tlg001 -o homer.db   # the Iliad
+aegean db add    tlg0012.tlg002 -o homer.db   # add the Odyssey, in place
+# added/updated <n> documents in homer.db
+```
+
+(The local-only version of the same operation, on bundled subsets, prints e.g.
+`added/updated 53 documents in homer.db`.)
 
 ---
 
@@ -675,6 +843,85 @@ data. `from_workbench_export` accepts the schema-v1 full-corpus export object
 never embedded, only references. The `aegean workbench` CLI command fetches the
 app's static build to your cache and serves it locally so you can run the whole
 UI offline — see the [CLI](CLI) page.
+
+---
+
+## Saving results and AI outputs (`--output`)
+
+The corpus exporters above turn a *corpus* into a file. 0.8.2 adds the same
+`--output/-o` convenience to the **analysis and AI commands**, so a result —
+not just the data behind it — lands on disk. The format is chosen by the file
+extension, all on the stdlib (no pandas needed): `.json` (structured), `.csv`
+(tabular), or `.txt` (plain text). Which extensions a command accepts depends on
+the shape of its result.
+
+| Command | `-o` writes | Extensions |
+|---|---|---|
+| `aegean stats` / `keyness` / `dispersion` / `search` | the result table | `.json` / `.csv` / `.txt` |
+| `aegean analyze {assoc,cooccur,clusters,hands}` | the analysis result | `.json` / `.csv` / `.txt` |
+| `aegean ai {translate,gloss,hypotheses,ask,extract}` | the AI result | `.json` / `.txt` |
+
+```bash
+# a frequency table straight to CSV (stdlib csv, no pandas)
+aegean stats lineara --top 3 -o freq.csv
+```
+```
+item,count
+KU-RO,37
+SA-RA₂,20
+KI-RO,16
+```
+
+For the AI commands, `.json` keeps the **whole** result — the generated text,
+its provenance, and the local grounding that fed the model — while `.txt` writes
+the labeled text. The exploratory label travels onto disk either way, so a saved
+reading can never be mistaken for ground truth:
+
+```bash
+aegean ai translate "ἐν ἀρχῇ" -o reading.json   # text + provenance + grounding
+aegean ai gloss     "ἐν ἀρχῇ" -o gloss.txt       # labeled text
+```
+
+### `ExploratoryResult` — the serialized AI result
+
+Under the hood every AI capability returns an `ExploratoryResult` (in
+`aegean.ai`): the generated `text`, the `provider` / `model` / `prompt_version`
+that produced it, the structured `grounding` it was given (each a `GroundingItem`
+with a `source` and `ref`), an always-explicit `exploratory` flag, and an
+optional parsed `data` payload for the structured capabilities. Three methods
+move it to and from disk:
+
+| Method | Does |
+|---|---|
+| `to_dict()` | a stable, JSON-ready dict — keeps `text`, `grounding`, `exploratory`, and any `data`, plus a `_meta` stamp |
+| `to_json(path=None)` | the dict as a JSON string, or written to `path` |
+| `from_dict(data)` *(classmethod)* | reconstruct an `ExploratoryResult` from `to_dict` output |
+
+```python
+from aegean.ai import ExploratoryResult, GroundingItem
+
+r = ExploratoryResult(
+    text="A possible reading of KU-RO as a total.",
+    kind="translate", provider="anthropic", model="claude-x", prompt_version="v1",
+    grounding=(GroundingItem("KU-RO = total marker", source="lexicon", ref="lineara"),),
+)
+d = r.to_dict()
+sorted(d.keys())
+# ['_meta', 'data', 'exploratory', 'grounding', 'kind', 'model', 'prompt_version', 'provider', 'text']
+d["_meta"]
+# {'tool': 'pyaegean', 'type': 'ExploratoryResult', 'schemaVersion': 1}
+d["exploratory"]                       # True — the caveat is part of the data
+
+r2 = ExploratoryResult.from_dict(d)    # round-trips
+r2.text == r.text                      # True
+r2.grounding[0].source                 # 'lexicon'
+```
+
+`labeled()` returns the text with its exploratory caveat prefixed (use it when
+surfacing to a user), and `trace()` renders the grounding provenance — both are
+methods, not fields. The point of the round-trip is that the `exploratory` flag
+and the grounding **persist**: read a saved AI output back and it still knows it
+was generative and still names the local facts that grounded it.
 
 ---
 
