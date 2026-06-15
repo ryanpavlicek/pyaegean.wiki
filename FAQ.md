@@ -161,7 +161,34 @@ ws[0]
 # {'id': 'tlg0012.tlg001', 'author': 'Homer', 'title': 'Iliad'}
 ```
 
-Same list from the CLI (`pip install "pyaegean[cli]"`):
+That's a curated short list. For the **whole** reachable canon, `greek.catalog()` is an
+offline, instant index of every work with a Greek edition in the open Perseus +
+First1KGreek repos — ~1,800 of them — searchable by author, title (English or Greek), or
+free text:
+
+```python
+len(greek.catalog())                 # 1778
+hits = greek.catalog(author="plato")
+len(hits)                            # 39
+hits[0]
+# {'id': 'tlg0059.tlg001', 'author': 'Plato', 'title': 'Euthyphro',
+#  'greek_title': 'Εὐθύφρων', 'source': 'perseus'}
+```
+
+Each entry's `id` goes straight to `load_work`. The catalogue is honest about coverage —
+it lists exactly what the open repos hold at the pinned commit, so some authors that
+aren't online upstream (Sappho, for instance) genuinely aren't in it; that's correct, not
+a gap in pyaegean.
+
+Same lists from the CLI (`pip install "pyaegean[cli]"`):
+
+```bash
+aegean greek works                   # the 25 curated highlights
+aegean greek catalog --author plato  # search the full ~1,800-work catalogue
+aegean greek catalog sappho          # a no-match is reported plainly
+```
+
+The curated 25, as a table:
 
 ```bash
 aegean greek works
@@ -176,6 +203,7 @@ aegean greek works
 # │ tlg0086.tlg010 │ Aristotle    │ Nicomachean Ethics               │
 # └────────────────┴──────────────┴──────────────────────────────────┘
 # Load one with, e.g.:  aegean greek work tlg0012.tlg001 --ref 1.1-1.10
+# This is a curated subset — search the full ~1,800-work canon with `aegean greek catalog`
 ```
 
 A sample of the 25 curated works (the list is a starting point, **not** the whole
@@ -291,6 +319,38 @@ greek.gloss_nt("λόγος")     # 'a word, speech, divine utterance, analogy'
 aegean greek gloss-nt "λόγος"
 # a word, speech, divine utterance, analogy
 ```
+
+### Can I load my own text file?
+
+Yes. `aegean.io` turns a string, a `.txt`, a folder of `.txt` files, or a `.csv` into a
+real `Corpus` — with the full filter / search / analyse / export API — so you don't have
+to write any `Corpus` boilerplate. It's all offline stdlib:
+
+```python
+from aegean import io
+
+io.from_text("λόγος δὲ καὶ ἀριθμός", doc_id="note")  # from a string
+io.from_text_file("essay.txt")                        # from one file
+io.from_text_dir("poems/")                            # one corpus from a folder
+io.from_csv("rows.csv", text_col="line", id_col="id") # one document per row
+```
+
+Greek (and `nt`) text is run through the Greek word tokenizer (punctuation stripped);
+other scripts split on whitespace — pass `script_id="lineara"` etc. for those. `split`
+controls how a file becomes documents: `"whole"` (default, one doc), `"paragraph"`
+(blank-line blocks), or `"line"`.
+
+From the shell, `aegean import` writes the result to a `.json` or `.db` that then works
+anywhere a corpus is accepted:
+
+```bash
+aegean import myplato.txt -o myplato.json    # wrote 1 document(s) to myplato.json
+aegean stats myplato.json --top 5            # …now analyse it like any corpus
+```
+
+Note that `aegean.load(...)` and the CLI's corpus argument still take only a `.json`/`.db`
+corpus — a raw `.txt`/`.csv` has to be **imported first**, as above. (The error you'd get
+from skipping that step says so, and prints the exact `aegean import` line to run.)
 
 ---
 

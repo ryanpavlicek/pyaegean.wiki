@@ -163,6 +163,70 @@ greek.scan_hexameter("ἄνδρα μοι ἔννεπε, Μοῦσα, πολύτ�
 
 If you saw that pattern print out, **everything is working.**
 
+## Step 7 — Find a real Greek work to read
+
+The five-line `aegean.load("greek")` sample is just a taster. For the actual canon,
+pyaegean ships an **offline discovery catalogue** of ~1,800 works — every text with a
+Greek edition in the open Perseus and First1KGreek repositories — so you can look up an
+id without leaving Python or going online:
+
+```python
+from aegean import greek
+
+len(greek.catalog())                 # 1778  — the whole bundled index
+hits = greek.catalog(author="euripides")
+len(hits)                            # 21
+hits[0]
+# {'id': 'tlg0006.tlg001', 'author': 'Euripides', 'title': 'Cyclops',
+#  'greek_title': 'Κύκλωψ', 'source': 'perseus'}
+```
+
+The same search from the shell (with `[cli]` installed), as a tidy table:
+
+```bash
+aegean greek catalog --author plato --limit 5
+#                        Greek works (39 matches)
+# ┌────────────────┬────────┬───────────┬────────────────────┬─────────┐
+# │ id             │ author │ title     │ greek              │ src     │
+# ├────────────────┼────────┼───────────┼────────────────────┼─────────┤
+# │ tlg0059.tlg001 │ Plato  │ Euthyphro │ Εὐθύφρων           │ perseus │
+# │ tlg0059.tlg002 │ Plato  │ Apology   │ Ἀπολογία Σωκράτους │ perseus │
+# │ …              │ …      │ …         │ …                  │ …       │
+# └────────────────┴────────┴───────────┴────────────────────┴─────────┘
+```
+
+Pass any `id` you find straight to `greek.load_work("tlg0059.tlg002", ref="1")`, which
+fetches the text (network on first use only, then cached). The catalogue is honest about
+coverage: it lists exactly what the open repos hold, so a few authors that aren't online
+upstream — Sappho, for one — simply aren't in it. See
+[Greek Works and Books](Greek-Works-and-Books) for the full guide to loading works.
+
+## Step 8 — Bring your own text
+
+Have your own passage of Greek? Turn it into a real corpus — with the full
+filter / search / analyse / export toolkit — in one call. No `Corpus` boilerplate:
+
+```python
+from aegean import io
+
+corpus = io.from_text("λόγος δὲ καὶ ἀριθμός", doc_id="note")
+len(corpus)                                         # 1
+[t.text for t in corpus.get("note").words]          # ['λόγος', 'δὲ', 'καὶ', 'ἀριθμός']
+```
+
+`io.from_text_file("essay.txt")`, `io.from_text_dir("poems/")`, and
+`io.from_csv("rows.csv")` do the same from a file, a folder, or a spreadsheet. From the
+shell, `aegean import` writes the corpus to a `.json` or `.db` you can then feed to any
+other command:
+
+```bash
+aegean import myplato.txt -o myplato.json
+aegean stats myplato.json --top 5
+```
+
+(`aegean.load(...)` and the CLI corpus argument still expect a `.json`/`.db` corpus —
+import a raw `.txt`/`.csv` first, as above.)
+
 ## Seeing Greek correctly
 
 Polytonic Greek (with breathings and accents) displays fine in Jupyter and in

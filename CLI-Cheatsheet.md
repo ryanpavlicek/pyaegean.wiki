@@ -34,8 +34,8 @@ in Python resolves any of those forms: `aegean.read_corpus("iliad.json")`.
 
 | Group | Commands |
 |---|---|
-| **(top level)** | `info` `load` `show` `search` `query` `stats` `dispersion` `keyness` `cache` `balance` `cite` `export` `combine` `geo` `sign` `bridge` `plot` `workbench` |
-| **`greek`** | `normalize` `betacode` `strip` `tokenize` `syllabify` `accent` `quantities` `scan` `ipa` `tag` `lemmatize` `morph` `parse` `gloss` `gloss-nt` `pipeline` `work` `works` `nt-books` `eval` |
+| **(top level)** | `info` `load` `show` `search` `query` `stats` `dispersion` `keyness` `cache` `balance` `cite` `export` `combine` `import` `geo` `sign` `bridge` `plot` `workbench` |
+| **`greek`** | `normalize` `betacode` `strip` `tokenize` `syllabify` `accent` `quantities` `scan` `ipa` `tag` `lemmatize` `morph` `parse` `gloss` `gloss-nt` `pipeline` `work` `works` `catalog` `nt-books` `eval` |
 | **`analyze`** | `distance` `align` `compare` `nearest` `assoc` `cooccur` `clusters` `structure` `hands` |
 | **`data`** | `list` `fetch` `versions` `cache` |
 | **`db`** | `build` `add` `search` |
@@ -67,6 +67,7 @@ file — `.json` / `.csv` (stdlib, no pandas) / `.txt` by extension.
 | `cite` | Cite the corpus, or the exact filtered subset | `--style --site/...` | `aegean cite lineara --site Zakros --style bibtex` |
 | `export` | Export to JSON / CSV / Parquet / EpiDoc / SQLite | `-f/--format -o/--output --level --site/...` | `aegean export lineara -f csv -o lineara.csv` |
 | `combine` | Merge several corpora into one and save it | `-o/--output --on-conflict` | `aegean combine tlg0012.tlg001 tlg0012.tlg002 -o homer.db` |
+| `import` | Import your **own** text (`.txt` / folder / `.csv`) into a corpus | `-o/--output --script --split --id --glob --text-col --id-col --encoding` | `aegean import john.txt -o john.json --script nt` |
 | `geo` | Find-site coordinates; GeoJSON with `-o` | `--level -o/--output --json` | `aegean geo lineara` |
 | `sign` | Look up one sign: glyph, codepoint, sound value | `--json` | `aegean sign lineara KU --json` |
 | `bridge` | Read a deciphered syllabic word as Greek | `--json` | `aegean bridge linearb po-me` |
@@ -229,6 +230,35 @@ aegean combine tlg0012.tlg001 tlg0012.tlg002 -o homer.db
 In Python: `aegean.combine([c1, c2], dedupe="error")`, `Corpus.merge(*others,
 dedupe="first")`, and `Corpus.subset(ids)` for the inverse (pull a named slice out).
 
+### `import` — your own text → a corpus
+
+`import SRC -o out.json|.db` turns a plain-text file, a folder of text files, or a CSV
+into a real corpus you can then `stats`/`search`/`query`/`export`. Greek/Koine text
+goes through the Greek tokenizer (punctuation stripped); other `--script`s split on
+whitespace. End to end:
+
+```bash
+aegean import john.txt -o john.json --script nt   # → wrote 1 document(s) to john.json
+aegean stats john.json --top 3                    # ἦν 4 · λόγος 3 · ὁ 3
+```
+
+| input | command | notes |
+|---|---|---|
+| one `.txt` | `aegean import john.txt -o john.json --script nt` | id = file stem (override with `--id`) |
+| a folder | `aegean import poems/ -o poems.db --glob "*.txt"` | one corpus from many files; ids = stems (`#2` on clash) |
+| a `.csv` | `aegean import rows.csv -o rows.json --text-col line --id-col id` | one document per row |
+
+`--split` controls how a text becomes documents — `whole` (default, one doc),
+`paragraph` (blank-line blocks), or `line` (one per line); multi-block ids are
+numbered `<base>:1`, `<base>:2`, …. `--encoding` (default `utf-8`) reads non-UTF-8
+files. `import` is the **only** door for plain text: `read_corpus` and every corpus
+argument still load only `.json`/`.db` (and work ids), so a bare `.txt` fed to a
+command exits `1` and tells you to import it first.
+
+In Python: `aegean.io.from_text(s)`, `from_text_file(path)`, `from_text_dir(path)`,
+`from_csv(path, text_col=…, id_col=…, meta_cols=…)` — each takes `script_id=` and
+(for text) `split=`.
+
 ### `plot` — figure kinds (`[viz]` extra)
 
 ```bash
@@ -277,7 +307,8 @@ on [Greek NLP](Greek-NLP).
 | `gloss-nt` | Koine gloss from bundled Dodson lexicon (no download) | `--strongs --full --json` | `aegean greek gloss-nt λόγος --full` |
 | `pipeline` | The one-call pipeline: per-token records | `--parse --parser --treebank --tagger --lemmatizer --neural-lemmatizer --neural --json` | `aegean greek pipeline "ἐν ἀρχῇ" --json` |
 | `work` | Fetch a real Greek work (Perseus / First1KGreek) | `--ref --source --edition -o --json` | `aegean greek work tlg0012.tlg001 --ref 1.1-1.50` |
-| `works` | List the curated catalog of well-known works | `--json` | `aegean greek works` |
+| `works` | List the curated catalog of 25 well-known works | `--json` | `aegean greek works` |
+| `catalog` | Search the full ~1,800-work discovery index (offline metadata) | `--author/-a --title/-t --source --limit/-n -o/--output --json` | `aegean greek catalog --author plato` |
 | `nt-books` | List the 27 NT books + names the loaders accept | `--json` | `aegean greek nt-books` |
 | `eval` | Reproduce the published numbers (heavy) | `--treebank --split --neural --tagger --lemmatizer --neural-lemmatizer --json` | `aegean greek eval ud --neural` |
 
@@ -402,7 +433,8 @@ section: `1` (book), `1.2` (chapter), `1.1-1.50` (line range); `--source` is
 ids at scaife.perseus.org. Full reference: [Greek Works and Books](Greek-Works-and-Books).
 
 ```bash
-aegean greek works                                # curated catalog (table below)
+aegean greek works                                # 25 curated highlights (table below)
+aegean greek catalog --author plato               # search the full ~1,800-work index (offline)
 aegean greek work tlg0012.tlg001                  # heavy: the Iliad, one doc per book
 aegean greek work tlg0012.tlg001 --ref 1.1-1.50   # just book 1, lines 1–50
 aegean greek work tlg0012.tlg001 -o iliad.json    # save as a corpus file
@@ -440,6 +472,40 @@ The curated catalog (`aegean greek works`):
 
 This is a starting point, not the whole canon — `work` accepts any valid Perseus /
 First1KGreek id.
+
+### `catalog` — the full discovery index
+
+`catalog` searches the **complete** bundled metadata behind `works` — 1,778 works
+(768 `perseus` + 1,010 `first1k`), every text with a Greek edition in the two pinned
+repos. Offline, instant, no fetch; any id it returns goes straight to `aegean greek
+work`. The bare `QUERY` is a catch-all over id/author/English-title/Greek-title;
+`--author/-a`, `--title/-t`, and `--source perseus|first1k` are targeted filters
+(case-insensitive, AND). `--limit/-n 0` lists all; `--json` emits everything;
+`--output/-o` saves (`.json`/`.csv`/`.txt`).
+
+```bash
+aegean greek catalog --author plato --limit 8
+#   → 39 matches: tlg0059.tlg001 Euthyphro · tlg0059.tlg002 Apology · … (table)
+
+aegean greek catalog herodotus --json
+# [{"id":"tlg0016.tlg001","author":"Herodotus","title":"Histories",
+#   "greek_title":"Ἱστορίαι","source":"perseus"}, … ]
+
+aegean greek catalog --author aristophanes --source perseus -o aristophanes.csv
+#   → wrote 11 works to aristophanes.csv   (id,author,title,greek_title,source)
+```
+
+Coverage is exactly what the upstream repos hold, so genuinely-absent authors return
+nothing rather than a fabricated row:
+
+```bash
+aegean greek catalog sappho
+# No works match. Try a looser filter, or browse https://scaife.perseus.org
+```
+
+In Python: `greek.catalog(query=None, *, author=None, title=None, source=None)` →
+`{id, author, title, greek_title, source}` dicts; `greek.popular_works()` stays the
+curated 25.
 
 The 27 NT books (`aegean greek nt-books`) and the names `gloss-nt` / `load_nt`
 accept:

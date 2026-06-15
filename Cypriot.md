@@ -297,8 +297,10 @@ is on the [Analysis](Analysis) page.
 
 The Cypriot epigraphic corpus (ICS — *Inscriptions de Chypre syllabiques*, Masson, and its
 successors) is **not openly redistributable**, so only a small **illustrative sample** ships with
-pyaegean. The sign inventory and the transliteration/bridge are the shippable core; a fuller corpus
-is a future bring-your-own addition. What is bundled loads through the standard corpus API:
+pyaegean. The sign inventory and the transliteration/bridge are the shippable core; for a fuller
+corpus, bring your own — if you have transliterations in a `.txt` file or a CSV, import them in one
+step (`aegean import ics.csv -o cypriot.db --script cypriot`, or `aegean.io.from_csv`) and they get
+the whole corpus API. What is bundled loads through the standard corpus API:
 
 ```python
 import aegean

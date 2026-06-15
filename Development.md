@@ -113,7 +113,7 @@ stubs (pandas, numpy, the provider SDKs, onnxruntime, lxml, …) are listed as
 
 ```bash
 mypy
-# Success: no issues found in 111 source files
+# Success: no issues found in 113 source files
 ```
 
 **3. Tests (pytest).** Run the whole suite, or a single file while you iterate:
@@ -391,6 +391,12 @@ For a corpus you carry across sessions, the loader can read from a fetchable
 asset (next section) or from a local file via the `Corpus.to_json` /
 `from_json` / `to_sql` / `from_sql` round-trips.
 
+If your material is already **plain text or a CSV**, skip the `from_records`
+boilerplate: `aegean.io.from_text` / `from_text_file` / `from_text_dir` /
+`from_csv` build the same `Corpus` for you (Greek text runs through the Greek
+tokenizer; other scripts split on whitespace), and the `aegean import` CLI does
+it with no Python. See [Your own corpus](Data-and-Provenance#your-own-corpus).
+
 ### B. Bundle a small sample corpus in the package
 
 The Cypriot loader (`src/aegean/scripts/cypriot/loader.py`) is the model:
@@ -563,7 +569,8 @@ src/aegean/
              syntax (dependency parser) neural_lemmatizer (GreTa seq2seq)
              joint (neural pipeline) mst udfeats
              proiel (out-of-AGDT eval) ud (UD eval) benchmark (harness)
-  io/        epidoc (TEI export) tabular (CSV/Parquet export)
+  io/        text (.txt/.csv/folder import) epidoc (TEI export)
+             tabular (CSV/Parquet export) workbench (Workbench JSON I/O)
   cli/       the `aegean` command ([cli] extra; typer+rich, imported only by the console script)
   ai/        client cache providers grounding capabilities
   translate/ (hybrid lexicon+LLM)

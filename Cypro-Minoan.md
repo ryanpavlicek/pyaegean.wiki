@@ -190,7 +190,10 @@ document is loaded, so you see its results through `show`, `stats`, and `search`
 The edited Cypro-Minoan corpus (Enkomi/Ugarit; Ferrara's *Cypro-Minoan Inscriptions*) is not openly
 redistributable, and sign readings are contested. Only a small **illustrative sample** of sign
 sequences is bundled — chosen to **exercise the model**, not to transcribe specific inscriptions. The
-sign inventory is the shippable core; the sample is just enough to demonstrate the tooling.
+sign inventory is the shippable core; the sample is just enough to demonstrate the tooling. To work
+on a larger sign-sequence set you've assembled yourself, import it from a `.txt` file or a CSV
+(`aegean import seqs.csv -o cm.db --script cyprominoan`, or `aegean.io.from_csv`) and the whole
+corpus API applies — the sign sequences are split on whitespace, same as the bundled sample.
 
 ### What's bundled
 

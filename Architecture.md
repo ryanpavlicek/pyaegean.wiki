@@ -29,8 +29,9 @@ lower ones; the core never imports a script.
 L6  ai (aegean.ai)        provider-agnostic LLM clients + grounded capabilities
 L5  translate             hybrid: lexicon/morphology grounding → LLM
 L5  greek (aegean.greek)  Greek NLP pipeline (normalize/tokenize/syllabify/…)
-L4  io · geo · data · db  aegean.io (EpiDoc/CSV/Parquet) · aegean.geo (GeoDataFrame)
-                          · bundled registry + cache · aegean.db (SQLite)
+L4  io · geo · data · db  aegean.io (text/CSV import · EpiDoc/CSV/Parquet export)
+                          · aegean.geo (GeoDataFrame) · bundled registry + cache
+                          · aegean.db (SQLite)
 L3  analysis              distance · align · morphology · collocation · patterns
                           · query · accounting · structure
 L2  scripts (plugins)     lineara · linearb · cypriot · cyprominoan · greek
@@ -330,6 +331,14 @@ a.merge(b, dedupe="suffix") # ids become ['X1', 'X1#2']
 
 When the inputs share a `script_id` the merged corpus keeps it and the first
 input's sign inventory; mixed scripts give `script_id="mixed"` and no inventory.
+
+A `Corpus` is **self-consistent on document ids**: a corpus can't hold two
+documents with the same id, so `Corpus.__init__` collapses duplicates — keeping
+the last (which is what `.get()` already returns) and emitting a warning rather
+than dropping silently — and after that `len()`, iteration, `.documents`, the id
+lookup, and the fingerprint all agree. (`merge`'s `dedupe` modes above are the
+*explicit* control across inputs; the collapse is the safety net for a single
+list that happens to repeat an id.)
 
 `aegean.combine([...])` is the module-level form (a list instead of `self` +
 varargs), and the CLI `aegean combine` resolves each source with `read_corpus`,
@@ -743,10 +752,17 @@ aegean db add    tlg0012.tlg002 -o homer.db   # add the Odyssey, in place
 
 ---
 
-## Export adapters (`aegean.io`)
+## Import and export adapters (`aegean.io`)
 
-`aegean.io` exports the corpus model to interchange formats other tools speak.
-The full set, and how to reach each one:
+`aegean.io` is the corpus model's two-way bridge to outside formats. The
+**import** side builds a `Corpus` from your own plain material —
+`from_text` / `from_text_file` / `from_text_dir` / `from_csv` (a string, a
+`.txt` file, a folder of text files, or a CSV) — so you get the full
+filter/query/analyse/export API without writing `Corpus.from_records` by hand.
+The **export** side turns a `Corpus` back into interchange formats other tools
+speak. See [Your own corpus](Data-and-Provenance#your-own-corpus) for the import
+walkthrough (and the `aegean import` CLI); the export set, and how to reach each
+one:
 
 | Format | Python | CLI | Lossless? | Extra needed |
 |---|---|---|---|---|

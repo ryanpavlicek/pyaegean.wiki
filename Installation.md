@@ -170,8 +170,9 @@ This is one of pyaegean's design promises, so it's worth spelling out.
 
 **What ships inside the wheel and works fully offline:** the Linear A
 inscriptions and signs, the Aegean script inventories, the small Greek seed
-sample, and all the phonology / metre / analysis code. Nothing in that list ever
-needs the network.
+sample, the ~1,800-work Greek discovery catalogue (`greek.catalog()` —
+metadata only, not the texts), and all the phonology / metre / analysis code.
+Nothing in that list ever needs the network.
 
 **What is fetched on demand into a user cache** (never bundled, and only when you
 explicitly ask for it): large or non-commercially-licensed corpora, the trained

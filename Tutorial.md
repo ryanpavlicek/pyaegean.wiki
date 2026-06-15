@@ -140,7 +140,7 @@ aegean search lineara "KU-*-RO"
 
 Only **KU-MA-RO** matches — and notice `KU-RO` itself does *not*, because `*`
 requires exactly one sign between KU and RO (KU-RO has none). That's the kind of
-precise, testable query the [pattern language](Linear-A#sign-pattern-search) is for.
+precise, testable query the [pattern language](Linear-A#sign-pattern-search-the--wildcard) is for.
 
 The wildcard pieces you can combine:
 
@@ -496,7 +496,43 @@ Perseus canonical-greekLit / First1KGreek CTS id. The 25 curated entries:
 | Plato | `tlg0059.tlg002` Apology · `tlg0059.tlg003` Crito · `tlg0059.tlg004` Phaedo · `tlg0059.tlg030` Republic |
 | Aristotle | `tlg0086.tlg010` Nicomachean Ethics |
 
-To go beyond the catalog, browse the complete corpus at the
+To go beyond those 25 curated highlights without leaving the toolkit, search the
+**full** discovery catalogue — every work with a Greek edition in the two open
+repos, ~1,800 in all. It's bundled metadata (no download), so it's offline and
+instant; `catalog()` takes substring filters (`author=`, `title=`, `source=`) or a
+free-text `query`, and every `id` it returns is one you can hand straight to
+`load_work`:
+
+```python
+greek.catalog(author="Plato")[:3]
+# [{'id': 'tlg0059.tlg001', 'author': 'Plato', 'title': 'Euthyphro',
+#   'greek_title': 'Εὐθύφρων', 'source': 'perseus'},
+#  {'id': 'tlg0059.tlg002', 'author': 'Plato', 'title': 'Apology',
+#   'greek_title': 'Ἀπολογία Σωκράτους', 'source': 'perseus'},
+#  {'id': 'tlg0059.tlg003', 'author': 'Plato', 'title': 'Crito',
+#   'greek_title': 'Κρίτων', 'source': 'perseus'}]
+
+len(greek.catalog())          # 1778   (768 perseus + 1010 first1k)
+```
+
+```bash
+aegean greek catalog --author plato --limit 3
+# ┌────────────────┬────────┬───────────┬────────────────────┬─────────┐
+# │ id             │ author │ title     │ greek              │ src     │
+# ├────────────────┼────────┼───────────┼────────────────────┼─────────┤
+# │ tlg0059.tlg001 │ Plato  │ Euthyphro │ Εὐθύφρων           │ perseus │
+# │ tlg0059.tlg002 │ Plato  │ Apology   │ Ἀπολογία Σωκράτους │ perseus │
+# │ tlg0059.tlg003 │ Plato  │ Crito     │ Κρίτων             │ perseus │
+# └────────────────┴────────┴───────────┴────────────────────┴─────────┘
+# … and 36 more — narrow with --author/--title, or --limit 0 to list all (-o to save).
+```
+
+The coverage is exactly what those open repos hold at the pinned commit, so a few
+authors that aren't in the upstream data are honestly absent here too —
+`greek.catalog("Sappho")` returns `[]` rather than inventing an id. The full
+treatment, with every filter, is in
+[Finding any other work](Greek-Works-and-Books#3-finding-any-other-work); for
+anything beyond even the catalogue, browse the complete corpus at the
 [Scaife Viewer](https://scaife.perseus.org) and pass any CTS id you find.
 
 ### Load just the lines you want

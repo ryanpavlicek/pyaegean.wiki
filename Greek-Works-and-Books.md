@@ -149,8 +149,9 @@ Notice the pattern: works by one author share the first half of the id. All four
 Sophocles plays are `tlg0011.tlg00x`; all four Plato dialogues here are
 `tlg0059.tlg0xx`. That's the `tlgAAAA` group at work.
 
-This is the curated short list. To search the **full** ~1,800-work canon in-package,
-use `catalog()` / `aegean greek catalog` — see [§3](#3-finding-any-other-work).
+This is the curated short list. To search the **full** 1,778-work discovery index
+in-package, use `catalog()` / `aegean greek catalog` — see
+[§3](#3-finding-any-other-work).
 
 ---
 
@@ -163,30 +164,51 @@ official web browser.
 ### The built-in catalogue — `catalog()` / `aegean greek catalog`
 
 pyaegean bundles a **complete discovery index** of every work that has a Greek
-(`-grc`) edition in those two collections — roughly **1,800 works**, far more than
-the 25 highlights in `popular_works()`. It is pure bundled metadata (id, author,
-English title, Greek title, source), so searching it needs **no network** and is
-instant. Anything it lists, `load_work` can fetch.
+(`-grc`) edition in those two collections — **1,778 works** (768 from Perseus
+canonical-greekLit, 1,010 from First1KGreek), far more than the 25 highlights in
+`popular_works()`. It is pure bundled metadata (id, author, English title, Greek
+title, source), so searching it needs **no network** and is instant. Anything it
+lists, `load_work` can fetch.
+
+`catalog(query=None, *, author=None, title=None, source=None)` returns a list of
+dicts, each with `id`, `author`, `title`, `greek_title`, and `source`. The filters
+combine (all must match); `query` is free-text across id, author, and either title.
 
 ```python
 from aegean import greek
 
-len(greek.catalog())                       # ~1778
-greek.catalog(author="plato")              # every Plato work in the open repos
+len(greek.catalog())                       # 1778   (768 perseus + 1010 first1k)
+len(greek.catalog(author="plato"))         # 39     — every Plato work in the open repos
 greek.catalog(title="Ἀντιγόνη")            # search by Greek title too
-greek.catalog("herodotus")                 # free-text across id/author/title
-greek.catalog(source="first1k")[:1]        # limit to one collection
-# → {'id': 'tlg0012.tlg001', 'author': 'Homer', 'title': 'Iliad',
-#    'greek_title': 'Ἰλιάς', 'source': 'perseus'}
+# → [{'id': 'tlg0011.tlg002', 'author': 'Sophocles', 'title': 'Antigone',
+#     'greek_title': 'Ἀντιγόνη', 'source': 'perseus'}]
+len(greek.catalog("herodotus"))            # 2      — free-text across id/author/title
+len(greek.catalog(source="first1k"))       # 1010   — limit to one collection
+
+greek.catalog()[0]
+# → {'id': 'tlg0001.tlg001', 'author': 'Apollonius Rhodius',
+#    'title': 'Argonautica', 'greek_title': 'Argonautica', 'source': 'perseus'}
 ```
 
-From the shell:
+From the shell, `aegean greek catalog [QUERY]` mirrors it (`--author`/`-a`,
+`--title`/`-t`, `--source`, `--limit`/`-n` rows to show, `--output`/`-o` to save,
+`--json`):
 
 ```bash
-aegean greek catalog --author plato        # filter by author
+aegean greek catalog --author plato        # filter by author (39 matches)
 aegean greek catalog sappho                # free-text query (a no-match is reported plainly)
-aegean greek catalog --author homer -o homer_works.csv   # save the matches
+aegean greek catalog --author homer -o homer_works.csv   # wrote 49 works to homer_works.csv
 ```
+
+A query with no matches reports it plainly rather than printing an empty table:
+
+```bash
+aegean greek catalog sappho
+# No works match. Try a looser filter, or browse https://scaife.perseus.org
+```
+
+(`sappho` returns nothing because Sappho's Greek text isn't openly digitized in
+either collection — see the coverage note below.)
 
 > **The catalogue is honest about coverage.** It lists exactly what these open
 > repositories actually hold at the pinned commit — not the entire theoretical
@@ -717,8 +739,9 @@ offline NT sample book). Full details are on [Data & Provenance](Data-and-Proven
   line numbering. A `ref` that doesn't match the work's structure raises a clear
   `ValueError` rather than guessing.
 - **`popular_works()` is a curated subset, not the canon.** 25 entries for quick
-  discovery; the full catalogue is at the [Scaife Viewer](https://scaife.perseus.org)
-  and any valid id loads.
+  discovery; the full 1,778-work discovery index is `catalog()` / `aegean greek
+  catalog` ([§3](#3-finding-any-other-work)), the web browser is the
+  [Scaife Viewer](https://scaife.perseus.org), and any valid id loads.
 - **Line numbering is the edition's, not invented.** Verse `<l>` lines are filtered
   by their numeric `n`; non-numeric or unnumbered lines won't match a numeric range.
 - **NT annotations are gold and fixed** (Nestle 1904 morphology), independent of

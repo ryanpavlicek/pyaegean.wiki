@@ -50,8 +50,9 @@ It holds **211 signs**:
 | `monogram` | 6 | Composite ligatures |
 | **total** | **211** | 123 of these are ideograms + monograms |
 
-Every sign keeps its **Bennett number** (`B077`, `B131`) and its Unicode name; ideograms also carry
-a `commodity` tag where one applies (76 of them do).
+Every sign keeps its **Bennett number** (`B077`, `B131`) and its Unicode name; ideograms (and a
+few monograms) also carry a `commodity` tag where one applies — 76 signs in all (70 ideograms +
+6 monograms).
 
 ```python
 from aegean.core.script import get_script
@@ -424,12 +425,26 @@ aegean cite linearb
 
 ## Bring your own corpus
 
-### From a LiBER selection (interim recipe)
+### From a CSV (e.g. a LiBER selection)
 
 LiBER's interface exports a selection by copy-to-clipboard ("e.g., to be pasted into an *Excel*
 spreadsheet"). Your own copied selection — your use, under LiBER's terms; pyaegean fetches and
-re-hosts nothing — can be loaded through `Corpus.from_records`: save the paste as CSV with columns
-like `id,site,text`, then:
+re-hosts nothing — saves as a CSV with columns like `id,site,text`. The one-step path is the
+`from_csv` importer (or `aegean import sel.csv -o liber.db --script linearb` with no Python):
+
+```python
+from aegean.io import from_csv
+
+corpus = from_csv(
+    "my-liber-selection.csv",
+    script_id="linearb",          # whitespace tokenizer (keeps TI-RI-PO-DE as one token)
+    id_col="id", text_col="text", meta_cols=["site"],
+)
+```
+
+`from_csv` stamps a generic *user-supplied* provenance. When you want the licensing recorded
+explicitly — the right move for LiBER material — build through `Corpus.from_records` instead, which
+takes your own `provenance=`:
 
 ```python
 import csv

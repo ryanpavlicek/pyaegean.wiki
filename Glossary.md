@@ -345,6 +345,27 @@ doc.id                                  # 'HT1'
 doc.words[0].text                       # 'QE-RA₂-U'
 ```
 
+### Catalogue (Greek works)
+The bundled, offline discovery index of every Greek work pyaegean can fetch — 1,778
+works that have a Greek edition in the Perseus canonical-greekLit and First1KGreek
+collections, each with its `id`, author, English and Greek title, and source. It is
+pure metadata, so searching it needs no network; anything it lists, `load_work` can
+load. (Distinct from `popular_works()`, the curated 25-work short list.)
+
+```python
+from aegean import greek
+len(greek.catalog())                    # 1778
+greek.catalog(title="Ἰλιάς")            # search by Greek title
+# [{'id': 'tlg0012.tlg001', 'author': 'Homer', 'title': 'Iliad',
+#   'greek_title': 'Ἰλιάς', 'source': 'perseus'}]
+```
+
+```bash
+aegean greek catalog --author plato     # 39 matches
+```
+
+See [Greek Works and Books](Greek-Works-and-Books#3-finding-any-other-work).
+
 ---
 
 ## File formats and source projects

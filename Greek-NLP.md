@@ -61,7 +61,8 @@ backends layer in extra accuracy without changing the call you make.
 | One-call pipeline | `pipeline` | `aegean greek pipeline` | opt-in backends |
 | Load a real work | `load_work` | `aegean greek work` | yes (first use) |
 | Load the Greek NT | `load_nt` | — | no for one book; yes for the rest |
-| Discover works / books | `popular_works` / `nt_books` | `aegean greek works` / `nt-books` | no |
+| Discover works / books | `popular_works` / `catalog` / `nt_books` | `aegean greek works` / `catalog` / `nt-books` | no |
+| Import your own text | `io.from_text` / `from_text_file` / `from_csv` / … | `aegean import` | no |
 | Reproduce the numbers | `evaluate_on_ud` / `evaluate_on_proiel` / … | `aegean greek eval` | yes (gold data) |
 
 ## One call: `pipeline()`
@@ -662,7 +663,7 @@ AGDT-derived lexicon (part of one shared ~15 MB bundle), falling back to
 downloading the treebank itself (~75 MB) and building locally if the asset is
 unreachable. The data is **CC BY-SA 3.0** (derived from the AGDT), fetched to your
 cache and never bundled — see
-[Data & Provenance](Data-and-Provenance#the-greek-treebank-lexicon-use_treebank).
+[Data & Provenance](Data-and-Provenance#the-greek-treebank-lexicon--models-agdt-derived-use_treebank).
 
 ## Lemmatization (baseline)
 
@@ -837,7 +838,7 @@ sense text. The short gloss is best-effort — for a few entries (e.g. cross-ref
 headwords) it can still lead with a variant; use `lookup` for the full picture.
 
 The LSJ is **CC BY-SA 4.0** (Perseus Digital Library), fetched to your cache and never
-bundled — see [Data & Provenance](Data-and-Provenance#the-greek-lexicon-lsj-use_lsj).
+bundled — see [Data & Provenance](Data-and-Provenance#the-greek-lexicon-lsj-lsj-index-use_lsj).
 `greek.disable_lsj()` turns it back off.
 
 ## The Greek New Testament (Koine)
@@ -939,23 +940,30 @@ The texts are **CC BY-SA**, fetched to the cache and never bundled.
 
 ## Discovering works and books
 
-You don't have to memorise ids. Two helpers list a verified, loadable catalogue —
+You don't have to memorise ids. Three helpers list a verified, loadable catalogue —
 fully offline, no network.
 
 ```python
 greek.popular_works()   # list of {'id','author','title'} — 25 well-known works
 # [{'id': 'tlg0012.tlg001', 'author': 'Homer', 'title': 'Iliad'}, …]
 
+greek.catalog()         # the FULL discovery index — 1778 works, with Greek titles
+# [{'id': 'tlg0001.tlg001', 'author': 'Apollonius Rhodius', 'title': 'Argonautica',
+#   'greek_title': 'Argonautica', 'source': 'perseus'}, …]
+len(greek.catalog(author="plato"))     # 39   — filter by author/title/source/free-text
+
 greek.nt_books()        # list of {'name','aliases'} — all 27 NT books
 # [{'name': 'Matt', 'aliases': ['matthew','matt','mt']}, …]
 ```
 
 ```bash
-aegean greek works      # a table of the 25 works + how to load one (--json for the list)
-aegean greek nt-books   # a table of the 27 books and the names load_nt accepts
+aegean greek works              # a table of the 25 works + how to load one (--json for the list)
+aegean greek catalog --author plato   # search the full 1778-work index (--json for the list)
+aegean greek nt-books           # a table of the 27 books and the names load_nt accepts
 ```
 
-`works` is a curated starting point, not the whole canon — `load_work` /
+`works` is a curated starting point; `catalog` is the full 1,778-work discovery
+index (768 Perseus + 1,010 First1KGreek). Either way `load_work` /
 `aegean greek work` take **any** Perseus canonical-greekLit / First1KGreek id
 (browse them at scaife.perseus.org). The full work catalogue and every NT book
 alias are tabulated on [Greek Works and Books](Greek-Works-and-Books).
@@ -982,6 +990,40 @@ The Greek `Script` also exposes the pipeline as a capability:
 script = aegean.get_script("greek")
 script.nlp.syllabify("ἄνθρωπος")        # ['ἄν', 'θρω', 'πος']
 ```
+
+## Importing your own text
+
+`load_work` and `load_nt` pull *published* corpora; to run the pipeline over your
+**own** Greek — a passage you typed, a folder of `.txt` files, a CSV of lines —
+turn it into a `Corpus` first with `aegean.io`. A Greek/NT `script_id` routes the
+text through the Greek tokenizer (so punctuation is stripped); any other script
+falls back to whitespace splitting.
+
+```python
+from aegean.io import from_text
+
+corpus = from_text("μῆνιν ἄειδε θεὰ Πηληϊάδεω Ἀχιλῆος", doc_id="iliad-1.1")
+[t.text for t in corpus.documents[0].words]
+# ['μῆνιν', 'ἄειδε', 'θεὰ', 'Πηληϊάδεω', 'Ἀχιλῆος']  ← ready for the whole pipeline
+```
+
+`split` (`"whole"` / `"paragraph"` / `"line"`) controls how a longer text is cut
+into documents. The siblings read from disk: `from_text_file(path, …)`,
+`from_text_dir(path, glob="*.txt", …)`, and `from_csv(path, text_col="text",
+id_col=None, …)`. All are **offline**.
+
+From the shell, `aegean import` does the same and writes a reusable corpus, which
+every other command then accepts:
+
+```bash
+aegean import myplato.txt -o myplato.json   # then: aegean stats myplato.json
+aegean import poems/ -o corpus.db --split line
+aegean import rows.csv -o corpus.json --text-col line --id-col id
+```
+
+A `.txt` or `.csv` can't be handed straight to a corpus command — import it first.
+(`aegean stats foo.txt` says exactly that, and names the importer.) Full details
+are on [Greek Works and Books](Greek-Works-and-Books) and [CLI](CLI).
 
 ## Benchmark harness
 

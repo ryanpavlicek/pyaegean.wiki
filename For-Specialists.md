@@ -483,8 +483,11 @@ You don't have to wait for a contribution to land to use your own material with
 the full API. `Corpus.from_records(...)` turns plain dict records (with `id`,
 text as `lines`/`words`/`text`, optional per-token `status`/`alt`, and `meta`)
 into a `Corpus` that filters, queries, exports, and cites like the bundled ones —
-and you can attach your own `Provenance` so citations stay honest. See
-[Tutorial](Tutorial) and [Data & Provenance](Data-and-Provenance).
+and you can attach your own `Provenance` so citations stay honest. If your
+material is already plain text or a CSV, the `aegean.io.from_text*` / `from_csv`
+importers (and the `aegean import` CLI) build the same `Corpus` for you in one
+step, without the `from_records` boilerplate. See [Tutorial](Tutorial) and
+[Data & Provenance](Data-and-Provenance).
 
 ---
 

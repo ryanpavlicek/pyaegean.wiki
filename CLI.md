@@ -61,8 +61,8 @@ aegean --version          # pyaegean 0.8.1
 
 | Group | What's in it |
 |---|---|
-| **(top level)** | `info` `load` `show` `search` `query` `stats` `dispersion` `keyness` `cache` `balance` `cite` `export` `combine` `geo` `sign` `bridge` `plot` `workbench` |
-| **`aegean greek …`** | normalize → tokenize → syllabify → accent → scan → tag → lemmatize → morph → parse, plus `pipeline`, `gloss`/`gloss-nt`, `work`/`works`/`nt-books`, and `eval` |
+| **(top level)** | `info` `load` `show` `search` `query` `stats` `dispersion` `keyness` `cache` `balance` `cite` `export` `combine` `import` `geo` `sign` `bridge` `plot` `workbench` |
+| **`aegean greek …`** | normalize → tokenize → syllabify → accent → scan → tag → lemmatize → morph → parse, plus `pipeline`, `gloss`/`gloss-nt`, `work`/`works`/`catalog`/`nt-books`, and `eval` |
 | **`aegean analyze …`** | `distance` `align` `compare` `nearest` `assoc` `cooccur` `clusters` `structure` `hands` |
 | **`aegean data …`** | `list` `fetch` `versions` `cache` |
 | **`aegean db …`** | `build` `add` `search` (SQLite + FTS5) |
@@ -397,6 +397,90 @@ just_a_few = aegean.load("lineara").subset(["HT13", "HT9a", "HT11a"])
 `--on-conflict`; `Corpus.subset(ids)` pulls out a named slice. See
 [Greek Works and Books](Greek-Works-and-Books) for the work ids you can combine.
 
+### `import` — bring your own text into a corpus
+
+Everything above analyses corpora that pyaegean already knows about. `import` turns
+**your own** material — a plain-text file, a folder of text files, or a CSV — into a
+real corpus you can then `stats`, `search`, `query`, `export`, and so on. It always
+writes to `--output/-o` (a `.json` or `.db`), and the result works anywhere a corpus
+is accepted. (Greek/Koine text is run through the Greek tokenizer, which strips
+punctuation; any other `--script` splits on whitespace.)
+
+```bash
+aegean import john.txt -o john.json --script nt        # one plain-text file → a corpus
+# wrote 1 document(s) to john.json
+aegean stats john.json --top 5                          # then analyse it like any corpus
+```
+```
+ john.json: top 5
+      words
+┌───────┬───────┐
+│ item  │ count │
+├───────┼───────┤
+│ ἦν    │ 4     │
+│ λόγος │ 3     │
+│ ὁ     │ 3     │
+│ θεόν  │ 2     │
+│ καὶ   │ 2     │
+└───────┴───────┘
+```
+
+**`--split` decides how a text becomes documents** — `whole` (the default, one
+document for the whole file), `paragraph` (one per blank-line-separated block), or
+`line` (one per non-empty line). With more than one block the ids are numbered
+`<base>:1`, `<base>:2`, …; the base id is the file's stem unless you override it with
+`--id`:
+
+```bash
+aegean import john.txt -o john-lines.json --script nt --split line
+# wrote 2 document(s) to john-lines.json
+```
+
+**A folder** imports every matching file into one corpus (each file's stem becomes a
+document id, de-duplicated with a `#2`, `#3`, … suffix on collision). `--glob`
+chooses which files; `--split` applies per file:
+
+```bash
+aegean import poems/ -o poems.db --split line          # a directory of *.txt → a database
+# wrote 2 document(s) to poems.db
+aegean db search poems.db θεά
+```
+
+**A CSV** treats each row as a document: `--text-col` names the column holding the
+text (default `text`), and `--id-col` names the column holding the id (otherwise ids
+are `<stem>:<row>`):
+
+```bash
+aegean import verses.csv -o verses.json --script nt --text-col line --id-col id
+# wrote 2 document(s) to verses.json
+aegean show verses.json v2
+# v2
+#   1: καὶ ὁ λόγος ἦν πρὸς τὸν θεόν
+```
+
+`--encoding` (default `utf-8`) reads non-UTF-8 files. The same lives on `aegean.io`
+in Python — `from_text`, `from_text_file`, `from_text_dir`, and `from_csv` (the CSV
+one also takes `meta_cols=` to carry columns into document metadata):
+
+```python
+from aegean import io
+c = io.from_text("μῆνιν ἄειδε θεά", script_id="nt")           # a raw string
+c = io.from_text_file("john.txt", script_id="nt", split="line")
+c = io.from_csv("verses.csv", text_col="line", id_col="id", script_id="nt")
+```
+
+`import` is the **only** way plain text enters a corpus: `read_corpus` and every
+corpus argument still load only `.json`/`.db` files (and work ids), so feeding a raw
+`.txt` straight to a command fails with a message telling you to import it first:
+
+```bash
+aegean stats john.txt --top 3
+# aegean: unknown corpus 'john.txt'; expected a registered id (…), a Greek work id …,
+#   a path to a .json or .db corpus, or '-' …. To load plain text, import it first:
+#   `aegean import john.txt -o corpus.json` (or aegean.io.from_text_file / from_csv …)
+#   [stderr, exit 1]
+```
+
 ### `geo` — find-site coordinates
 
 ```bash
@@ -646,7 +730,8 @@ aegean greek tag "…" --treebank --tagger                  # AGDT lookup + perc
 
 `work` fetches a real text from Perseus canonical-greekLit / First1KGreek
 (CC BY-SA, commit-pinned, cached once) and parses it into a corpus. `works` lists
-a curated, verified catalog of ids; `nt-books` lists the 27 NT books and the names
+a curated, verified catalog of 25 ids; `catalog` searches the full ~1,800-work
+discovery index (offline metadata); `nt-books` lists the 27 NT books and the names
 the loaders accept. The full id reference is on
 [Greek Works and Books](Greek-Works-and-Books).
 
@@ -668,6 +753,80 @@ aegean greek work tlg0012.tlg001 -o iliad.json   # save as a corpus file
 `--ref` selects a section: `1` (book), `1.2` (chapter), or `1.1-1.50` (line
 range). `--source` is `auto`/`perseus`/`first1k`; `--edition` picks a specific
 edition file.
+
+**`catalog` is the full discovery index behind `works`.** Where `works` lists 25
+curated highlights, `catalog` searches the **complete** bundled metadata for every
+work with a Greek edition in Perseus canonical-greekLit + First1KGreek — 1,778 works
+in all (768 from `perseus`, 1,010 from `first1k`). It's offline and instant: just
+metadata, no fetch. Any id it prints goes straight to `aegean greek work`.
+
+```bash
+aegean greek catalog --author plato --limit 8
+```
+```
+                       Greek works (39 matches)
+┌────────────────┬────────┬────────────┬────────────────────┬─────────┐
+│ id             │ author │ title      │ greek              │ src     │
+├────────────────┼────────┼────────────┼────────────────────┼─────────┤
+│ tlg0059.tlg001 │ Plato  │ Euthyphro  │ Εὐθύφρων           │ perseus │
+│ tlg0059.tlg002 │ Plato  │ Apology    │ Ἀπολογία Σωκράτους │ perseus │
+│ tlg0059.tlg003 │ Plato  │ Crito      │ Κρίτων             │ perseus │
+│ tlg0059.tlg004 │ Plato  │ Phaedo     │ Φαίδων             │ perseus │
+│ tlg0059.tlg005 │ Plato  │ Cratylus   │ Κρατύλος           │ perseus │
+│ tlg0059.tlg006 │ Plato  │ Theaetetus │ Θεαίτητος          │ perseus │
+│ tlg0059.tlg007 │ Plato  │ Sophist    │ Σοφιστής           │ perseus │
+│ tlg0059.tlg008 │ Plato  │ Statesman  │ Πολιτικός          │ perseus │
+└────────────────┴────────┴────────────┴────────────────────┴─────────┘
+
+… and 31 more — narrow with --author/--title, or --limit 0 to list all (-o to save).
+Load one with, e.g.:  aegean greek work tlg0012.tlg001 --ref 1.1-1.10
+```
+
+The bare `QUERY` argument is a catch-all substring over id, author, English title,
+and Greek title; `--author/-a`, `--title/-t` (matches English **or** Greek), and
+`--source perseus|first1k` are the targeted filters (all case-insensitive, all
+combine with AND). `--limit/-n` caps the table (0 = all), `--json` emits the full
+result set, and `--output/-o` saves it (`.json`/`.csv`/`.txt` by extension):
+
+```bash
+aegean greek catalog herodotus --json
+```
+```json
+[
+  {
+    "id": "tlg0016.tlg001",
+    "author": "Herodotus",
+    "title": "Histories",
+    "greek_title": "Ἱστορίαι",
+    "source": "perseus"
+  },
+  {
+    "id": "tlg0062.tlg056",
+    "author": "Lucian of Samosata",
+    "title": "Herodotus",
+    "greek_title": "Ἡρόδοτος ἢ Ἀετίων",
+    "source": "perseus"
+  }
+]
+```
+
+```bash
+aegean greek catalog --author aristophanes --source perseus -o aristophanes.csv
+# wrote 11 works to aristophanes.csv     (id,author,title,greek_title,source — one row per work)
+```
+
+Coverage is exactly what those open repositories hold at the pinned commit, so some
+authors are genuinely absent upstream and therefore here too — `aegean greek catalog
+sappho` honestly returns nothing rather than inventing an entry:
+
+```bash
+aegean greek catalog sappho
+# No works match. Try a looser filter, or browse https://scaife.perseus.org
+```
+
+The same in Python is `greek.catalog(query=None, *, author=None, title=None,
+source=None)`, returning a list of `{id, author, title, greek_title, source}` dicts;
+`greek.popular_works()` stays the curated 25.
 
 ### Reproducing the published numbers (`eval`)
 

@@ -38,6 +38,7 @@ you used lands in your paper's references. If you're brand new, start with
 | 22 | [Put all of Homer in one searchable database](#22--put-all-of-homer-in-one-searchable-database) | Greek | yes (the works) |
 | 23 | [Save a stats or keyness table to CSV](#23--save-a-stats-or-keyness-table-to-csv) | any | no |
 | 24 | [Save a query as a reusable corpus, then reload it](#24--save-a-query-as-a-reusable-corpus-then-reload-it) | any | no |
+| 25 | [Find a work in the catalogue, or bring in your own text](#25--find-a-work-in-the-catalogue-or-bring-in-your-own-text) | Greek | no |
 
 Throughout, the `--json` flag is your friend: every CLI command emits clean JSON
 on stdout, so you can pipe into [`jq`](https://jqlang.github.io/jq/) or load it
@@ -899,6 +900,93 @@ print(again.cite().split("[")[-1])
 Because the note travels with the file, a saved subset stays as citable as the
 full corpus it came from — exactly the reproducibility habit recipe 21 is built
 around. See [Analysis](Analysis) and [Data & Provenance](Data-and-Provenance).
+
+## 25 · Find a work in the catalogue, or bring in your own text
+
+*Two ways to get to a corpus you can analyse: discover an id in the bundled
+catalogue and fetch it, or import a passage you already have.* Both start fully
+offline — the catalogue is bundled metadata and `import` reads local files; only
+the optional `load_work` step at the end touches the network.
+
+**Discover an id.** `catalog()` searches every work with a Greek edition in the
+two open repos (~1,800 of them), not just the 25 in recipe 3 — substring filters
+(`author=`, `title=`, `source=`) or a free-text `query`, instant and offline:
+
+```python
+from aegean import greek
+
+len(greek.catalog())                 # 1778   (768 perseus + 1010 first1k)
+greek.catalog("odyssey")
+# [{'id': 'tlg0012.tlg002', 'author': 'Homer', 'title': 'Odyssey',
+#   'greek_title': 'Ὀδύσσεια', 'source': 'perseus'}]
+```
+
+```bash
+aegean greek catalog --author plato --limit 3
+# ┌────────────────┬────────┬───────────┬────────────────────┬─────────┐
+# │ id             │ author │ title     │ greek              │ src     │
+# ├────────────────┼────────┼───────────┼────────────────────┼─────────┤
+# │ tlg0059.tlg001 │ Plato  │ Euthyphro │ Εὐθύφρων           │ perseus │
+# │ tlg0059.tlg002 │ Plato  │ Apology   │ Ἀπολογία Σωκράτους │ perseus │
+# │ tlg0059.tlg003 │ Plato  │ Crito     │ Κρίτων             │ perseus │
+# └────────────────┴────────┴───────────┴────────────────────┴─────────┘
+# … and 36 more — narrow with --author/--title, or --limit 0 to list all (-o to save).
+```
+
+The id you find (`tlg0012.tlg002`) is exactly what `load_work` /
+`aegean greek work` takes — that fetch is the only networked step (see recipe 3).
+Coverage is what the repos hold at the pinned commit, so an author the upstream
+data lacks is honestly absent: `greek.catalog("Sappho")` returns `[]`.
+
+**Or bring your own text.** Have a passage on disk already? `import` turns a
+`.txt`/folder/`.csv` into a real corpus that then works anywhere a corpus is
+accepted (recall the rule at the top of the page) — `stats`, `query`, `export`,
+the Greek pipeline, all of it. Greek text goes through the Greek tokenizer
+(punctuation stripped, elision handled):
+
+```bash
+# john1.txt holds: ἐν ἀρχῇ ἦν ὁ λόγος, καὶ ὁ λόγος ἦν πρὸς τὸν θεόν, καὶ θεὸς ἦν ὁ λόγος.
+aegean import john1.txt -o john1.json
+# wrote 1 document(s) to john1.json
+
+aegean stats john1.json --top 4
+#  item    count
+#  λόγος   3
+#  ἦν      3
+#  ὁ       3
+#  καὶ     2
+```
+
+In Python the same thing is `aegean.io.from_text` (a string) or `from_text_file`
+(a path); `from_csv` / `from_text_dir` handle a spreadsheet or a folder. The
+result is a `Corpus`, so every analysis applies — here, frequency counts and the
+one-call pipeline over your own line:
+
+```python
+from aegean import io, greek
+
+text = "ἐν ἀρχῇ ἦν ὁ λόγος, καὶ ὁ λόγος ἦν πρὸς τὸν θεόν, καὶ θεὸς ἦν ὁ λόγος."
+corpus = io.from_text(text, script_id="greek", doc_id="john1.1")
+print(len(corpus.documents[0].words))     # 17
+print(corpus.word_frequencies()[:3])      # [('λόγος', 3), ('ἦν', 3), ('ὁ', 3)]
+
+for r in greek.pipeline(text)[:3]:
+    print(r.text, r.upos, r.lemma)
+# ἐν ADP ἐν
+# ἀρχῇ NOUN ἀρχή
+# ἦν VERB εἰμί
+```
+
+Two things worth knowing: an imported corpus is `license="user-supplied"` in its
+provenance — it's *your* text, so `cite()` records that rather than fabricating an
+edition. And `read_corpus` / the bare `CORPUS` argument still load only `.json`
+and `.db`; a `.txt`/`.csv` must be imported first (the error message says so).
+`--split paragraph|line` makes one document per block or per line instead of one
+for the whole file. See
+[Your own corpus](Data-and-Provenance#from-a-file-you-already-have-aegean-import)
+for the import paths and
+[Finding any other work](Greek-Works-and-Books#3-finding-any-other-work) for the
+full catalogue.
 
 ---
 

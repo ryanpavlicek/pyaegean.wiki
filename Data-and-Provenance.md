@@ -22,7 +22,7 @@ third-party dependencies:
 - **Linear B** — `signs.json`, `phonetic_map.json`, `lexicon.json`, `sample_inscriptions.json` (Unicode UCD)
 - **Cypriot** — `signs.json`, `phonetic_map.json`, `lexicon.json`, `sample_inscriptions.json` (Unicode UCD)
 - **Cypro-Minoan** — `signs.json`, `sample_inscriptions.json` (undeciphered — no phonetic map or lexicon)
-- **Greek** — `sample_texts.json`, `lemmata.json`, `benchmark_gold.json`, `nt_sample.json` (one NT book), `dodson.json` (Koine lexicon)
+- **Greek** — `sample_texts.json`, `lemmata.json`, `benchmark_gold.json`, `nt_sample.json` (one NT book), `dodson.json` (Koine lexicon), `works_catalogue.json` (the offline `greek.catalog` discovery index — metadata only, no texts)
 - **Geo** — `site_coordinates.json` (approximate find-site lat/long)
 
 Large or license-restricted assets are **never bundled** — they are fetched on
@@ -56,6 +56,7 @@ hashed straight out of the installed wheel. Sizes are bytes.
 | `greek/lemmata.json` | 1,545 | bundled gold lemma seed |
 | `greek/nt_sample.json` | 38,846 | Nestle 1904 — one book (CC0) |
 | `greek/sample_texts.json` | 1,054 | public-domain Greek snippets |
+| `greek/works_catalogue.json` | 293,563 | Perseus + First1KGreek work index (metadata only; built by `scripts/build_greek_catalogue.py`) |
 | `lineara/inscriptions.json` | 720,766 | GORILA via mwenge/lineara.xyz |
 | `lineara/manifest.json` | 454 | corpus manifest |
 | `lineara/phonetic_map.json` | 648 | Linear A sound values |
@@ -334,6 +335,35 @@ greek.load_work("tlg0016.tlg001", ref="1.2")        # Herodotus book 1, chapter 
 
 > These three are real work/ref ids but each first call hits the network and
 > parses TEI — run them when you actually need the text, not as a smoke test.
+
+To **discover** which work ids exist without any download, use the bundled
+discovery index `greek.catalog()` (the `works_catalogue.json` listed above) —
+metadata only (id, author, English + Greek title, source), so it works **offline
+and instantly**. It covers every work with a Greek (`-grc`) edition in the two
+upstream repos at the pinned commits — **1,778 works** (768 Perseus + 1,010
+First1KGreek). The texts themselves are still fetched on demand; only the index
+is bundled.
+
+```python
+from aegean import greek
+len(greek.catalog())                       # 1778  (all works)
+len(greek.catalog(source="perseus"))       # 768
+greek.catalog(author="plato")[1]
+# {'id': 'tlg0059.tlg002', 'author': 'Plato', 'title': 'Apology',
+#  'greek_title': 'Ἀπολογία Σωκράτους', 'source': 'perseus'}
+```
+
+```bash
+aegean greek catalog --author homer --source perseus --limit 2 --json
+# [{"id": "tlg0012.tlg001", "author": "Homer", "title": "Iliad",
+#   "greek_title": "Ἰλιάς", "source": "perseus"}, ...]
+```
+
+Coverage is exactly what the open repos hold at the pinned commit, so some
+authors are genuinely absent upstream (e.g. Sappho, `tlg0009`) and thus absent
+here — that is honest, not a gap in pyaegean. The curated `greek.popular_works()`
+(25 well-known works) is the small hand-picked counterpart. See
+[Greek Works & Books](Greek-Works-and-Books).
 
 Editorial `<note>` and `<bibl>` are excluded from the running text but kept in
 `Document.meta.notes` (and they survive the JSON round-trip). The download is
