@@ -123,6 +123,7 @@ wheel. Each URL and sha256 is pinned in the code; an env override
 | `lsj-index` | Prebuilt LSJ lemma→entry index | ~15 MB | CC BY-SA 4.0 (Perseus Digital Library) | Project-hosted derivative of the Perseus LSJ |
 | `grc-lemma-neural` | GreTa seq2seq lemmatizer (int8 ONNX + tokenizer + gold lookup) | ~232 MB tar.gz | CC BY-SA 4.0 — derived from AGDT (3.0) + Pedalion (4.0) + Gorman (4.0) | `[neural]` extra; fine-tuned from bowphs/GreTa (Apache-2.0 base) |
 | `grc-joint` | Joint tagger-parser-lemmatizer (fp32 ONNX + tokenizer + label maps + lemma scripts/lookup) | ~518 MB tar.gz | CC BY-SA 4.0 — derived from AGDT (3.0) + Gorman (4.0) + Pedalion (4.0) | `[neural]` extra; GreBerta-based (Apache-2.0 base), eval folds excluded |
+| `grc-joint-nc` | The same joint model **retrained +PROIEL** (NonCommercial); opt-in via `use_neural_pipeline(variant="nc")`, never the default | ~518 MB tar.gz | **CC BY-NC-SA 3.0** — adds UD-PROIEL (CC BY-NC-SA 3.0) to the CC BY-SA mix; NC+SA pass to you | `[neural]` extra; **no default URL until built** (a GPU run — `training/README.md` "Stage NC"); set `PYAEGEAN_GRC_JOINT_NC_URL` for a local build |
 | `sigla-corpus` | SigLA-derived Linear A dataset v2: 781 docs, SigLA's word division (1,376 words) + commodity ideograms | ~1.2 MB JSON | CC BY-NC-SA 4.0 (SigLA — Salgarella & Castellan) | Decoded from the SigLA web-app payload; drawings stay at sigla.phis.me |
 | `damos-corpus` | DAMOS Linear B corpus v2: ~5,900 tablets, transliterations + metadata | ~3 MB JSON | CC BY-NC-SA 4.0 (DAMOS — F. Aurora) | Decoded from the DAMOS public API; no imagery |
 | `nt-corpus` | Greek NT (Nestle 1904): 260 chapters / ~137,800 tokens, gold lemma + Robinson morph + Strong's + UD UPOS | ~16 MB JSON | CC0-1.0 (morphology/lemmas/Strong's); base text public domain | From biblicalhumanities/Nestle1904; **may be redistributed** (CC0) |
@@ -441,6 +442,7 @@ dataset (verified):
 | `lsj-index` | `PYAEGEAN_LSJ_INDEX_URL` |
 | `grc-lemma-neural` | `PYAEGEAN_GRC_LEMMA_NEURAL_URL` |
 | `grc-joint` | `PYAEGEAN_GRC_JOINT_URL` |
+| `grc-joint-nc` | `PYAEGEAN_GRC_JOINT_NC_URL` |
 | `sigla-corpus` | `PYAEGEAN_SIGLA_CORPUS_URL` |
 | `damos-corpus` | `PYAEGEAN_DAMOS_CORPUS_URL` |
 | `nt-corpus` | `PYAEGEAN_NT_CORPUS_URL` |

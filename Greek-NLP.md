@@ -136,6 +136,14 @@ list(zip(ana.tokens, ana.upos, ana.deprel, ana.lemma))
 ana.feats[1]                       # 'Case=Dat|Gender=Fem|Number=Sing'
 ```
 
+> **NonCommercial variant (opt-in).** `greek.use_neural_pipeline(variant="nc")` activates a
+> second model retrained with UD-PROIEL added to the mix. Because PROIEL is CC BY-NC-SA, this
+> variant is **CC BY-NC-SA** (the NonCommercial + ShareAlike terms pass to you) — opt-in,
+> never the default. PROIEL is *in-domain* for it, so use the default model's out-of-domain
+> PROIEL numbers as the honest generalization figure. As of 0.8.2 the wiring ships, but the
+> model asset is built on a GPU and published separately — until then the call raises a clear
+> error naming `PYAEGEAN_GRC_JOINT_NC_URL`. See [Data & Provenance](Data-and-Provenance).
+
 Once active, the standard functions use it: `pos_tags`/`pos_tag`, `lemmatize`, and
 `parse` — which then returns **UD relations** (`nsubj`, `obj`, `advcl`, …) with the
 predicted 9-character morphological tag on each token. `disable_neural_pipeline()`
