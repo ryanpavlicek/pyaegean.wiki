@@ -597,8 +597,7 @@ fidelity**, not authority. `aegean.ai`'s eval harness measures that the way the
 [lemmatizer](Greek-NLP) is measured: fixed cases with known evidence, each scored
 for two things —
 
-- **groundedness** — of the facts the evidence supports (`must_use`), how many did
-  the answer actually reference?
+- **groundedness** — of the facts the evidence supports (`must_use`), how many did the answer reference?
 - **fabrication** — did the answer assert anything the evidence does *not* support
   (`must_avoid` — a wrong gloss, an over-confident reading)?
 

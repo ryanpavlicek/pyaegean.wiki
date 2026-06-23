@@ -166,7 +166,7 @@ aegean info lineara
 
 ## Offline & data
 
-This is one of pyaegean's design promises, so it's worth spelling out.
+Here's how the offline promise works in practice.
 
 **What ships inside the wheel and works fully offline:** the Linear A
 inscriptions and signs, the Aegean script inventories, the small Greek seed
