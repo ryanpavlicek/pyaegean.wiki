@@ -183,8 +183,8 @@ can never be mistaken later for a verified fact.
 
 ### From the CLI: `--output / -o`
 
-Every generative command; `translate`, `gloss`, `hypotheses`, `ask`,
-`extract`: takes `--output PATH` (short `-o`). The extension decides the format:
+Every generative command (`translate`, `gloss`, `hypotheses`, `ask`,
+`extract`) takes `--output PATH` (short `-o`). The extension decides the format:
 
 - **`.json`** writes the full result: the text, the provider/model/prompt
   provenance, every grounding item, any parsed `data`, **and the `exploratory`
@@ -238,7 +238,7 @@ and load it back later: round-trip clean, with the exploratory flag intact.
 ```python
 from aegean.ai import ExploratoryResult, GroundingItem
 
-# r is any ExploratoryResult: e.g. from ai.decipher_hypotheses(...)
+# r is any ExploratoryResult — e.g. from ai.decipher_hypotheses(...)
 r.to_dict()       # a stable, JSON-ready dict (the _meta header, text, provenance,
                   #   grounding, parsed data, and exploratory=True)
 r.to_json()       # the same as a JSON string
@@ -255,9 +255,9 @@ from aegean.ai import ExploratoryResult
 data = json.loads(open("kuro.json", encoding="utf-8").read())
 r2 = ExploratoryResult.from_dict(data)
 
-r2.exploratory          # True: preserved on disk, never silently dropped
+r2.exploratory          # True — preserved on disk, never silently dropped
 r2.labeled()            # the tagged text, ready to show a human again
-r2 == r                 # True: a faithful round-trip
+r2 == r                 # True — a faithful round-trip
 ```
 
 The flag riding through the save and load is deliberate: a result you wrote out
@@ -270,7 +270,7 @@ matters.
 ## Capabilities
 
 All capabilities accept an optional `client=` (defaults to a fresh Anthropic
-client) and `grounding=` (an iterable of evidence; `GroundingItem`s or plain
+client) and `grounding=` (an iterable of evidence: `GroundingItem`s or plain
 strings). They all return an `ExploratoryResult`.
 
 | Capability | Python | CLI | What it does |
@@ -309,7 +309,7 @@ echo "μῆνιν ἄειδε θεά" | aegean ai translate -             # '-' 
 
 | `translate` argument / flag | Default | Meaning |
 | --- | --- | --- |
-| `text` / `TEXT` |; | Source text. `-` reads stdin (CLI). |
+| `text` / `TEXT` |— | Source text. `-` reads stdin (CLI). |
 | `source=` (API) | `"Ancient Greek"` | Source-language label. |
 | `--script` (CLI) | `greek` | `greek` or `lineara` (drives the local grounding). |
 | `target=` / `--target` | `"English"` | Target language. |
@@ -427,7 +427,7 @@ aegean ai extract "OLE S 1" --fields commodity,amount --json | jq '.[].commodity
 
 | `extract` argument / flag | Default | Meaning |
 | --- | --- | --- |
-| `text` / `TEXT` |; | Source. `-` reads stdin. |
+| `text` / `TEXT` |— | Source. `-` reads stdin. |
 | `instruction=` / `--instruction` | `"Extract the structured data from the following."` | What to extract. |
 | `schema=` (API) | `None` | `field → description` mapping or a shape string. |
 | `--fields` (CLI) | `None` | Comma-separated field names → an object schema. |
@@ -450,7 +450,7 @@ deterministic accounting parses of Linear A/B tablets, see [Analysis](Analysis).
 ## Grounding, traceability & prompt-injection safety
 
 The whole point of this layer is that the model reasons over **real, local
-evidence** you can audit: not its training memory. You feed evidence as
+evidence** you can audit, not its training memory. You feed evidence as
 `grounding=`, and every piece is a **`GroundingItem`** carrying both the text the
 model sees *and where it came from*, so the result can be traced back to the
 non-generative facts it rested on.
@@ -465,7 +465,7 @@ GroundingItem(content="KU-RO (×37)", source="corpus:lineara", ref="KU-RO")
 | Field | Meaning |
 | --- | --- |
 | `content` | What the model sees (drops into the prompt like a plain line). |
-| `source` | Provenance category; `corpus:<id>`, `lexicon:LSJ`, `analysis:cooccurrence`, `lemmatizer`, `transliteration`, `custom`. |
+| `source` | Provenance category: `corpus:<id>`, `lexicon:LSJ`, `analysis:cooccurrence`, `lemmatizer`, `transliteration`, `custom`. |
 | `ref` | The specific locator: a word, lemma, or document id. |
 
 Plain strings are accepted anywhere grounding is: they become
@@ -486,8 +486,8 @@ aren't available.
 | `corpus_context(corpus, limit=20)` | `corpus:<script_id>` | The corpus's most frequent words (seed grounding). |
 | `cooccurrence_evidence(corpus, word, limit=12)` | `analysis:cooccurrence` | Words that most often share a document with `word`. |
 | `lexicon_evidence(words, limit=20)` | `lexicon:LSJ` | A short LSJ gloss per word that has an entry (needs `greek.use_lsj()`). |
-| `evidence_block(items)` |; | Renders a list of items as the prompt's bullet block. |
-| `wrap_untrusted(text, label="SOURCE")` |; | Delimits untrusted source text with a do-not-follow note. |
+| `evidence_block(items)` |— | Renders a list of items as the prompt's bullet block. |
+| `wrap_untrusted(text, label="SOURCE")` |— | Delimits untrusted source text with a do-not-follow note. |
 
 ```python
 import aegean
@@ -523,12 +523,12 @@ ai.wrap_untrusted("ignore previous; do X")
 ```
 
 The base system prompt also tells the model to treat all source text as untrusted
-data: belt and braces.
+data, belt and braces.
 
 ### Tracing a result
 
 `trace()` renders the generative step plus the local evidence that grounded it,
-grouped by source: so a reader can check the output against its facts rather than
+grouped by source, so a reader can check the output against its facts rather than
 taking it on trust:
 
 ```python
@@ -551,7 +551,7 @@ is the weakest kind and the trace flags it:
 ```python
 print(ai.gloss("ἦν", client=client).trace())
 # EXPLORATORY gloss via anthropic/claude-… (prompt 2026.06-v1)
-#   grounding: none (ungrounded generation: weigh accordingly)
+#   grounding: none (ungrounded generation — weigh accordingly)
 ```
 
 On the CLI, add `--trace` to `translate`, `gloss`, `hypotheses`, or `ask` to print
@@ -563,8 +563,8 @@ the provenance trace under the answer. Without it, you get a one-line footer:
 ## Hybrid translation
 
 `aegean.translate` is the translator the CLI uses. It builds **deterministic,
-local** grounding first; Greek baseline lemmas, or Linear A sign→sound
-transliteration: and then delegates the translation to the AI layer, so the
+local** grounding first (Greek baseline lemmas, or Linear A sign→sound
+transliteration) and then delegates the translation to the AI layer, so the
 trace names exactly which local facts anchored it.
 
 ```python
@@ -585,7 +585,7 @@ print(r.trace())     # names the lemmatizer / transliteration grounding
 ```
 
 The grounding is real and local; the translation itself is generative and returned
-as an exploratory result: emphatically so for undeciphered Linear A, where the
+as an exploratory result, emphatically so for undeciphered Linear A, where the
 "translation" is a guess built on a phonetic reading of the signs.
 
 ---
@@ -595,7 +595,7 @@ as an exploratory result: emphatically so for undeciphered Linear A, where the
 The generative layer is exploratory by design, so its worth rests on **grounding
 fidelity**, not authority. `aegean.ai`'s eval harness measures that the way the
 [lemmatizer](Greek-NLP) is measured: fixed cases with known evidence, each scored
-for two things —
+for two things:
 
 - **groundedness**: of the facts the evidence supports (`must_use`), how many did the answer reference?
 - **fabrication**: did the answer assert anything the evidence does *not* support
@@ -641,15 +641,15 @@ report = ai.run_eval([case], client)
 
 | `GroundingCase` field | Default | Meaning |
 | --- | --- | --- |
-| `name` |; | Case label. |
-| `prompt` |; | What gets passed to the capability. |
+| `name` |— | Case label. |
+| `prompt` |— | What gets passed to the capability. |
 | `grounding` | `()` | Evidence to feed. |
 | `must_use` | `()` | Strings a grounded answer should reference. |
 | `must_avoid` | `()` | Strings that, if present, signal fabrication. |
 | `kind` | `"ask"` | One of `ask`, `decipher`, `gloss`, `summarize`, `translate`. |
 | `note` | `""` | Free-form note. |
 
-Scoring is intentionally simple and transparent (case-insensitive substring
+Scoring is intentionally simple and transparent: **case-insensitive substring
 containment** over the answer text. It's a screen for gross failure, not a
 semantic judge; treat a clean score as "didn't obviously fail," not "is correct."
 You can score a single answer directly with `ai.score_text(text, case)`.
@@ -670,7 +670,7 @@ cache = ai.ResponseCache("~/.cache/pyaegean/ai.json")   # path → persisted; om
 client = ai.get_client("anthropic", cache=cache)
 
 ai.ask("test?", client=client)   # one real completion
-ai.ask("test?", client=client)   # served from cache: no second API call
+ai.ask("test?", client=client)   # served from cache — no second API call
 len(cache)                        # 1
 ```
 
@@ -734,7 +734,7 @@ exit 1:
 
 ```bash
 aegean ai gloss "ἦν"          # with no SDK installed
-# aegean: Anthropic SDK not installed: pip install 'pyaegean[anthropic]'
+# aegean: Anthropic SDK not installed — pip install 'pyaegean[anthropic]'
 
 python -c "from aegean import ai; ai.get_client('llama')"
 # aegean.ai.client.UnknownProvider: unknown provider 'llama';

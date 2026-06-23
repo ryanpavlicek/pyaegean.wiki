@@ -33,26 +33,26 @@ A few of the newer/lower-level ones are Python-only. This table is the map.
 | --- | --- | --- |
 | Phonetic distance | `phonetic_distance`, `extract_root` | `aegean analyze distance` |
 | Per-position alignment | `align_phonetic` | `aegean analyze align` |
-| Word-sequence alignment | `align_sequences` |; |
+| Word-sequence alignment | `align_sequences` |— |
 | Cross-script compare | `phonetic_compare`, `romanize_greek` | `aegean analyze compare` |
 | Cross-script ranking | `nearest` | `aegean analyze nearest` |
 | Word-pair association | `chi_squared_2x2`, `log_likelihood_ratio_2x2`, `fishers_exact`, `pmi_interval` | `aegean analyze assoc` |
 | Co-occurring words | `build_cooccurrence_map` | `aegean analyze cooccur` |
 | Dispersion (Gries' DP) | `dispersion`, `dispersions` | `aegean dispersion` |
 | Keyness (G² + log-ratio) | `keyness` | `aegean keyness` |
-| Bootstrap CI | `bootstrap_ci`, `bootstrap_counts_ci` |; |
-| Vocabulary richness / info | `chao1`, `mattr`, `fit_heaps`, `fit_zipf_mandelbrot_mle`, `shannon_entropy`, `miller_madow_entropy` |; |
+| Bootstrap CI | `bootstrap_ci`, `bootstrap_counts_ci` |— |
+| Vocabulary richness / info | `chao1`, `mattr`, `fit_heaps`, `fit_zipf_mandelbrot_mle`, `shannon_entropy`, `miller_madow_entropy` |— |
 | Morphological clusters | `find_morphological_clusters` | `aegean analyze clusters` |
-| Affix productivity / edge bias | `baayen_productivity`, `affix_edge_bias`, `successor_variety` |; |
-| Positional bias | `positional_bias` |; |
-| Sign-bigram PMI | `sign_bigram_pmi`, `sign_bigram_pmis` |; |
-| Graphotactic surprisal | `train_sign_bigram_model`, `word_surprisal` |; |
-| Multivariate (CA / UPGMA / communities) | `correspondence_analysis`, `upgma_with_bootstrap`, `label_propagation` |; |
-| Linear A vs Linear B divergence | `build_lb_divergence`, `spearman_rho` |; |
+| Affix productivity / edge bias | `baayen_productivity`, `affix_edge_bias`, `successor_variety` |— |
+| Positional bias | `positional_bias` |— |
+| Sign-bigram PMI | `sign_bigram_pmi`, `sign_bigram_pmis` |— |
+| Graphotactic surprisal | `train_sign_bigram_model`, `word_surprisal` |— |
+| Multivariate (CA / UPGMA / communities) | `correspondence_analysis`, `upgma_with_bootstrap`, `label_propagation` |— |
+| Linear A vs Linear B divergence | `build_lb_divergence`, `spearman_rho` |— |
 | Tablet structure | `classify_structure`, `classify_corpus` | `aegean analyze structure` |
 | Scribal hands | `scribal_hands`, `hand_keyness` | `aegean analyze hands` |
-| Document-type / dossier / metrology profile | `document_type_profile`, `account_dossiers`, `metrology_profile` |; |
-| Commodity / ideogram line stats | `line_cooccurrence_pmi`, `ideogram_group_exclusivity` |; |
+| Document-type / dossier / metrology profile | `document_type_profile`, `account_dossiers`, `metrology_profile` |— |
+| Commodity / ideogram line stats | `line_cooccurrence_pmi`, `ideogram_group_exclusivity` |— |
 | Accounting balance | `balance_check`, `checkable_accounts` | `aegean balance` |
 | Sign-pattern search | `word_matches_sign_pattern` | `aegean search` |
 | Compound query | `run_query`, `FilterRow` | `aegean query` |
@@ -142,7 +142,7 @@ The distance and alignment above work on phoneme strings; `aegean.analysis.compa
 feeds them words from *different scripts* by romanizing each to a common Latin
 phoneme alphabet. The deciphered syllabaries already do this
 (`word_to_phonetic`); the new piece is `romanize_greek`, so a Linear B word and
-its alphabetic-Greek descendant: or a Cypriot and a Greek form: can be lined
+its alphabetic-Greek descendant (or a Cypriot and a Greek form) can be lined
 up by **sound**. The scripts that can be put on the common alphabet are
 `PHONEME_SCRIPTS == ('greek', 'lineara', 'linearb', 'cypriot')`.
 
@@ -152,7 +152,7 @@ from aegean.analysis import phonetic_compare, nearest, romanize_greek
 romanize_greek("βασιλεύς")                       # 'basileus'  (accents/breathings dropped)
 cmp = phonetic_compare("qa-si-re-u", "linearb", "βασιλεύς", "greek", fold_aspiration=True)
 cmp.similarity                                   # 0.688
-[(c.a, c.b, c.op) for c in cmp.alignment][:1]    # [('q', 'b', 'sub-far')]: the qʷ→b reflex
+[(c.a, c.b, c.op) for c in cmp.alignment][:1]    # [('q', 'b', 'sub-far')] — the qʷ→b reflex
 
 # triage: which Greek words sound closest to a Linear B form?
 nearest("qa-si-re-u", "linearb",
@@ -179,9 +179,9 @@ The `compare`/`nearest` commands default to `--script-a linearb` and (for
 `compare`) `--script-b greek`; pass `--script-a`/`--script-b` to change them.
 
 Two cautions stack here. The distance metric's phoneme classes are already a
-linguistic judgement (above); on top of that, **syllabic spelling is defective)
-— Linear B and Cypriot drop word-final consonants, omit cluster members, and
-don't write aspiration or voicing: so a Greek form looks longer than its
+linguistic judgement (above); on top of that, **syllabic spelling is defective**:
+Linear B and Cypriot drop word-final consonants, omit cluster members, and
+don't write aspiration or voicing, so a Greek form looks longer than its
 syllabic spelling and the absolute distance is inflated. The reliable signal is
 the **ranking** (`nearest`), and an alignment shows a *hypothesised*
 correspondence, not a sound law. `fold_aspiration` (θ/φ/χ → t/p/k) meets the
@@ -240,7 +240,7 @@ asks "what vocabulary makes this group of texts different from that one?"; the
 *bootstrap* asks "how sure can I be of this number, given how few documents
 there are?"
 
-**Dispersion**; Gries' deviation of proportions (DP; Gries 2008, normalized
+**Dispersion**: Gries' deviation of proportions (DP; Gries 2008, normalized
 per Lijffijt & Gries 2012). 0 = spread exactly as document sizes predict;
 toward 1 = concentrated in few documents. The `Dispersion` record carries
 `item, frequency, range, parts, dp, dp_norm`:
@@ -321,7 +321,7 @@ ci = bootstrap_ci(c, mean_words)
 ```
 
 A scholarly caution: on small or fragmentary corpora a significant G² flags an
-imbalance worth *inspecting*, not a proven fact about the language: read
+imbalance worth *inspecting*, not a proven fact about the language; read
 significance (G², p) together with effect size (log-ratio) and dispersion.
 See [Limitations](Limitations).
 
@@ -351,7 +351,7 @@ spearman_rho([1, 2, 3, 4, 5], [2, 1, 4, 3, 5])   # 0.8
 ```
 
 `chao1` on the real Linear A word vocabulary (995 observed types, 835 hapaxes,
-91 dis-legomena) estimates how much vocabulary the corpus has *not yet shown* —
+91 dis-legomena) estimates how much vocabulary the corpus has *not yet shown*:
 a stark reminder of how fragmentary the material is:
 
 ```python
@@ -396,7 +396,7 @@ aegean analyze clusters lineara --top 4
 ## Affix productivity, edge bias & successor variety
 
 Lower-level morphology helpers that take a `(word, count)` frequency list. They
-quantify *where* and *how productively* substrings attach: without committing
+quantify *where* and *how productively* substrings attach, without committing
 to any morpheme being "real."
 
 ```python
@@ -604,7 +604,7 @@ aegean analyze hands damos --min-docs 50 --top 5
 aegean analyze hands damos --hand 117          # keyness for one hand (add --signs to key signs)
 ```
 
-Per-hand dispersion is just the standard helper over the hand's slice —
+Per-hand dispersion is just the standard helper over the hand's slice:
 `dispersion(d.filter(scribe="117"), "some-word")`.
 
 ## Corpus profiling: document types, dossiers, metrology
@@ -776,7 +776,7 @@ prefix nothing for the default. `summarize_filters(...)` renders a one-line labe
 
 ## Visualization (`aegean.viz`, the `[viz]` extra)
 
-One-line matplotlib figures over the corpus model and the analysis layer —
+One-line matplotlib figures over the corpus model and the analysis layer:
 conveniences, not a plotting framework. Each returns the `Axes` (compose with
 `ax=`, save with `.figure.savefig(...)`); `import aegean` stays
 dependency-free (matplotlib loads only inside the calls; install with
@@ -834,11 +834,11 @@ it only for caches you control.
 
 ```bash
 aegean cache
-# analysis cache: off: set PYAEGEAN_ANALYSIS_CACHE=1 (or a path) to enable
+# analysis cache: off — set PYAEGEAN_ANALYSIS_CACHE=1 (or a path) to enable
 ```
 
 `Corpus.fingerprint()` is the content hash the cache keys on (also useful on its
-own to tell whether two corpora: or a corpus and a filtered subset: have the
+own to tell whether two corpora (or a corpus and a filtered subset) have the
 same analysable content):
 
 ```python
@@ -847,8 +847,8 @@ aegean.load("lineara").fingerprint()[:16]          # '288e80c493eb478b'
 
 ## SQLite persistence & full-text search (`aegean.db`)
 
-A corpus can be persisted to a queryable SQLite database: stdlib `sqlite3`
-only, no new dependency: and reloaded losslessly:
+A corpus can be persisted to a queryable SQLite database (stdlib `sqlite3`
+only, no new dependency) and reloaded losslessly:
 
 ```python
 from aegean import db, Corpus
@@ -856,7 +856,7 @@ from aegean import db, Corpus
 db.to_sqlite(c, "corpus.db")                # documents + tokens as rows, with an FTS5 index
 again = Corpus.from_sql("corpus.db")        # round-trips: len(again) == 1721
 db.search("corpus.db", "KU-RO")             # full-text search → [(doc_id, position, text), ...]
-# first hit: ('HT9a', 25, 'KU-RO')  ; 39 hits across the corpus
+# first hit: ('HT9a', 25, 'KU-RO')   — 39 hits across the corpus
 for doc in db.stream("corpus.db"):          # iterate without loading the whole corpus
     ...
 ```

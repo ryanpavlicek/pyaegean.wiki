@@ -7,7 +7,7 @@ lexicon entry. If you only want to *use* the toolkit, start at
 
 You don't have to be a seasoned Python developer to contribute. Most useful
 additions are small, well-scoped facts: a sound value for one sign, a Greek
-reading for one syllabic word, a syllabification exception: and each has an
+reading for one syllabic word, a syllabification exception, and each has an
 obvious home in a JSON file and an automatic test. The sections below walk
 through all of it, with copy-pasteable commands and the real output you should
 see.
@@ -40,7 +40,7 @@ python -c "import aegean; print(aegean.__version__, aegean.registered_scripts())
 # 0.8.6 ['cypriot', 'cyprominoan', 'greek', 'lineara', 'linearb']
 ```
 
-### The `[dev]` extra: what it installs
+### The `[dev]` extra — what it installs
 
 `pip install -e ".[dev]"` gives you the test runner, the linters, the build
 tools, and the optional runtime backends so the whole suite can run in one
@@ -210,7 +210,7 @@ will reject changes that break it. Two rules:
    **inside the function that needs it**, not at module top level. This keeps
    the cold import fast and lets the package import under Pyodide in the browser.
 
-The pattern, straight from the codebase; `Corpus.to_dataframe` imports pandas
+The pattern, straight from the codebase: `Corpus.to_dataframe` imports pandas
 lazily and turns its absence into a helpful error rather than a crash at import:
 
 ```python
@@ -298,10 +298,10 @@ pyaegean is pre-1.0, but the public API is treated as a contract:
 A writing system is a plugin the core knows only by interface. There are two
 registries, both populated on `import aegean`:
 
-- the **script registry**; `aegean.core.script.register(script)` records a
+- the **script registry**: `aegean.core.script.register(script)` records a
   `Script` instance under its `id` (powers `registered_scripts()`,
   `get_script()`, tokenization, the sign inventory);
-- the **loader registry**; `aegean.core.corpus.register_loader(id, fn)` records
+- the **loader registry**: `aegean.core.corpus.register_loader(id, fn)` records
   a zero-arg function that returns a `Corpus` (powers `aegean.load(id)` /
   `Corpus.load(id)`).
 
@@ -341,7 +341,7 @@ register(Cypriot())
 ### Adding a new script plugin
 
 1. **Subclass `core.Script`**: set `id`, `name`, and implement `sign_inventory`
-   and `tokenize`: and `register()` the instance.
+   and `tokenize`, and `register()` the instance.
 2. **Register a corpus loader** with `core.corpus.register_loader(id, fn)`.
 3. **Import your plugin** from `src/aegean/scripts/__init__.py` so it registers
    on `import aegean`.
@@ -468,7 +468,7 @@ canon: each carries a `confidence`, and most of the repertoire (carried from
 the Unicode Character Database, `source="ucd"`) has no agreed reading at all.
 Treat values as evidence; see [Linear A](Linear-A) and [Limitations](Limitations).
 
-Verify your edit two ways; Python and CLI:
+Verify your edit two ways: Python and CLI:
 
 ```python
 import aegean
@@ -562,7 +562,7 @@ src/aegean/
   scripts/   lineara/{loader,inventory,phonetic,sigla,commodities}  greek/{loader,inventory,nt,perseus}
              linearb/{loader,inventory,phonetic,lexicon,epidoc,damos}
              cypriot/{loader,inventory,phonetic,lexicon}
-             cyprominoan/{loader,inventory}  (undeciphered: signs only)
+             cyprominoan/{loader,inventory}  (undeciphered — signs only)
   analysis/  distance align collocation morphology patterns query accounting structure
   greek/     normalize tokenize syllabify accent prosody meter phonology pos morphology lemmatize
              pipeline (one-call records) treebank (AGDT lexicon) lexicon (LSJ)

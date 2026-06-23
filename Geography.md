@@ -1,7 +1,7 @@
 # Geography
 
 `aegean.geo` maps a corpus's **find-sites** to coordinates and hands you the corpus back as a
-geopandas **GeoDataFrame**: so you can ask *where* things are: where a word clusters, how far a
+geopandas **GeoDataFrame**, so you can ask *where* things are: where a word clusters, how far a
 script reaches, how a corpus spreads across Crete and the wider Aegean. You'd reach for it to draw a
 distribution map, run a spatial join, or export your find-sites as GeoJSON for QGIS, a web map, or a
 linked-open-data project.
@@ -55,7 +55,7 @@ isn't in the gazetteer are silently dropped (see [Coverage](#coverage)).
 `to_geodataframe` is the workhorse. It walks the corpus, looks each inscription's `meta.site` up in
 the gazetteer, and builds point geometry from the matched coordinates. Two granularities:
 
-### `level="inscription"`: one row per text
+### `level="inscription"` — one row per text
 
 ```python
 import aegean
@@ -77,7 +77,7 @@ gdf.head(3)
 
 (1721 inscriptions in the Linear A corpus, 1718 of them with a site in the gazetteer.)
 
-### `level="site"`: one row per find-site
+### `level="site"` — one row per find-site
 
 ```python
 gdf = geo.to_geodataframe(corpus, level="site")
@@ -165,15 +165,15 @@ aegean geo lineara --json
 
 | Flag | Default | What it does |
 |---|---|---|
-| `CORPUS` (argument) |; | corpus id: `lineara`, `linearb`, `cypriot`, `cyprominoan`, `greek`, or a fetched corpus (`nt`, `damos`, `sigla`) |
+| `CORPUS` (argument) |— | corpus id: `lineara`, `linearb`, `cypriot`, `cyprominoan`, `greek`, or a fetched corpus (`nt`, `damos`, `sigla`) |
 | `--level` | `site` | `site` or `inscription` (only affects GeoJSON export) |
-| `--output`, `-o` |; | write GeoJSON to this path instead of printing the table (needs `[geo]`) |
+| `--output`, `-o` |— | write GeoJSON to this path instead of printing the table (needs `[geo]`) |
 | `--json` | off | machine-readable JSON rows on stdout (table mode) |
-| `--help`, `-h` |; | show usage and exit |
+| `--help`, `-h` |— | show usage and exit |
 
 ---
 
-## Where a word shows up; `word_distribution`
+## Where a word shows up — `word_distribution`
 
 `word_distribution` answers "where, across the corpus, does this word turn up?" It returns a
 site-level GeoDataFrame with a per-site `count`, sorted most-frequent first: exactly what you want
@@ -247,7 +247,7 @@ coords["Pyrgos"].pleiades_uri   # None  (not aligned)
 ```
 
 The gazetteer covers the find-sites in all four Aegean-script corpora: the Cretan and Aegean Linear
-A sites, plus Pylos (Linear B), Cyprus, and the Cypro-Minoan sites Enkomi and Ugarit: and a few
+A sites, plus Pylos (Linear B), Cyprus, and the Cypro-Minoan sites Enkomi and Ugarit, and a few
 outliers like Tel Haror (Negev) and Margiana (Turkmenistan).
 
 ### Regions
@@ -268,8 +268,8 @@ outliers like Tel Haror (Negev) and Margiana (Turkmenistan).
 ## Pleiades alignment
 
 **33 of the 56** find-sites are aligned to a [Pleiades](https://pleiades.stoa.org/) place id, for
-linked-open-data work. Every id is **verified by coordinate**: the Pleiades representative point is
-within a few km of ours and its description matches the site: so a match is confirmed, never
+linked-open-data work. Every id is **verified by coordinate** (the Pleiades representative point is
+within a few km of ours and its description matches the site), so a match is confirmed, never
 guessed. It lives on `SiteCoord.pleiades` (an `int`), with `SiteCoord.pleiades_uri` giving the full
 `https://pleiades.stoa.org/places/<id>` URI, and surfaces as a `pleiades` column in the GeoDataFrames
 from `to_geodataframe` / `word_distribution`.
@@ -279,7 +279,7 @@ geo.site_coordinates()["Haghia Triada"].pleiades_uri
 # 'https://pleiades.stoa.org/places/589672'
 ```
 
-The remaining 23 sites are mostly minor findspots, peak sanctuaries, and caves not yet in Pleiades —
+The remaining 23 sites are mostly minor findspots, peak sanctuaries, and caves not yet in Pleiades,
 left null, and listed as upstream-contribution candidates in
 [docs/pleiades-candidates.md](https://github.com/ryanpavlicek/pyaegean/blob/main/docs/pleiades-candidates.md).
 
@@ -396,7 +396,7 @@ anything else is dropped. Per corpus:
 | `cypriot` | 2 | 1 of 1 | small bundled sample |
 | `cyprominoan` | 2 | 2 of 2 (Enkomi, Ugarit) | small bundled sample |
 
-The gazetteer holds 56 sites total: more than any single corpus uses: so it already covers
+The gazetteer holds 56 sites total — more than any single corpus uses — so it already covers
 find-sites across all four scripts. The few Linear A inscriptions with no row simply carry no usable
 `meta.site` value.
 
@@ -434,5 +434,5 @@ See [Data & Provenance](Data-and-Provenance) and `NOTICE`.
 - [Installation](Installation): the `[geo]` and `[viz]` extras
 - [Linear A](Linear-A) / [Linear B](Linear-B) / [Cypriot](Cypriot) / [Cypro-Minoan](Cypro-Minoan): the corpora you map
 - [Analysis](Analysis): finding the words and patterns worth mapping
-- [CLI](CLI); `aegean geo` and the other corpus commands
+- [CLI](CLI): `aegean geo` and the other corpus commands
 - [Data & Provenance](Data-and-Provenance): where the coordinates come from

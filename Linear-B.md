@@ -5,7 +5,7 @@ attested form of the language (roughly 1400–1200 BC, on clay tablets from Knos
 and elsewhere). pyaegean reads it through the same `Script` plugin model as
 [Linear A](Linear-A): a sign inventory, transliteration to phonetics, a bridge straight into the
 [Greek track](Greek-NLP), and the script-agnostic accounting check. Because Linear B is *read*,
-the work here is verifiable rather than exploratory: when you ask for the Greek behind a
+the work here is verifiable rather than exploratory; when you ask for the Greek behind a
 Mycenaean word, you get a real, source-attested equation, not a guess.
 
 Use this page if you want to: turn a transliterated word like `PO-ME` into `ποιμήν` ("shepherd")
@@ -27,19 +27,19 @@ greek_reading("PO-ME")                   # ('ποιμήν', 'shepherd')
 | Task | Python | CLI |
 | --- | --- | --- |
 | Look up a sign | `get_script("linearb").sign_inventory` | `aegean sign linearb KA` |
-| Transliteration → sound | `word_to_phonetic("WA-NA-KA")` |; (via `bridge`) |
+| Transliteration → sound | `word_to_phonetic("WA-NA-KA")` |: (via `bridge`) |
 | Read a word as Greek | `greek_reading("PO-ME")` | `aegean bridge linearb po-me` |
 | Full dictionary entry | `greek_reading` → `aegean.greek.gloss(lemma)` | see [Greek NLP](Greek-NLP) |
 | Load the full corpus | `aegean.load("damos")` | `aegean info damos`, `aegean stats damos` |
 | Slice by scribal hand | `corpus.filter(scribe="117")` | `aegean load damos --scribe 117` |
-| Profile every hand | `scribal_hands(corpus)` |; |
+| Profile every hand | `scribal_hands(corpus)` |— |
 | Check a tablet's total | `balance_check(doc)` | `aegean balance linearb` |
 | Bring your own corpus | `load_epidoc_corpus(path)` | `PYAEGEAN_LINEARB_CORPUS=…` |
 
 ## Sign inventory
 
-The inventory is built from the Unicode Character Database: the Linear B Syllabary and Ideograms
-blocks: so it is authoritative and freely licensed (see [Data & Provenance](Data-and-Provenance)).
+The inventory is built from the Unicode Character Database (the Linear B Syllabary and Ideograms
+blocks), so it is authoritative and freely licensed (see [Data & Provenance](Data-and-Provenance)).
 It holds **211 signs**:
 
 | Class (`attrs.signClass`) | Count | What it is |
@@ -51,7 +51,7 @@ It holds **211 signs**:
 | **total** | **211** | 123 of these are ideograms + monograms |
 
 Every sign keeps its **Bennett number** (`B077`, `B131`) and its Unicode name; ideograms (and a
-few monograms) also carry a `commodity` tag where one applies; 76 signs in all (70 ideograms +
+few monograms) also carry a `commodity` tag where one applies: 76 signs in all (70 ideograms +
 6 monograms).
 
 ```python
@@ -93,7 +93,7 @@ aegean sign linearb QA --json
 # }
 ```
 
-You can also pass a single glyph instead of a label; `aegean sign linearb 𐀏` finds `KA`.
+You can also pass a single glyph instead of a label: `aegean sign linearb 𐀏` finds `KA`.
 
 ### The full syllabary (sound values)
 
@@ -137,7 +137,7 @@ from aegean.scripts.linearb import word_to_phonetic
 word_to_phonetic("WA-NA-KA")    # 'wanaka'   (ϝάναξ, "king")
 word_to_phonetic("TI-RI-PO-DE") # 'tiripode' (τρίποδε, "two tripods")
 word_to_phonetic("WO-NO")       # 'wono'     (ϝοῖνος → οἶνος, "wine")
-word_to_phonetic("E-QE-TA")     # 'ekweta'   (the "Follower", a rank: labiovelar QE → kwe)
+word_to_phonetic("E-QE-TA")     # 'ekweta'   (the "Follower", a rank — labiovelar QE → kwe)
 word_to_phonetic("RA-WA-KE-TA") # 'rawaketa' (lāwāgetās, "leader of the people")
 word_to_phonetic("PU-RO")       # 'puro'     (Πύλος, "Pylos")
 ```
@@ -148,7 +148,7 @@ You can test an alternative sign value without touching the data, by passing `ov
 word_to_phonetic("PA-WORD", overrides={"WORD": "x"})  # treats the sign WORD as 'x'
 ```
 
-## Bridge to Greek: the `PO-ME` → shepherd lookup
+## Bridge to Greek — the `PO-ME` → shepherd lookup
 
 Linear B *is* Greek, so a transliterated word resolves to its Classical Greek lemma and meaning.
 `greek_reading` returns `(lemma, gloss)`; `gloss` returns just the English. The lookup normalises
@@ -167,7 +167,7 @@ greek_reading("WO-NO")      # ('οἶνος', 'wine')
 greek_reading("ME-RI")      # ('μέλι', 'honey')
 greek_reading("TU-RO2")     # ('τυρός', 'cheese')
 gloss("DO-E-RO")            # 'slave, servant (male)'   (δοῦλος)
-greek_reading("XX-YY")      # None : not in the lexicon
+greek_reading("XX-YY")      # None  — not in the lexicon
 ```
 
 The same bridge from the shell:
@@ -188,7 +188,7 @@ aegean bridge linearb po-me --json
 ```
 
 The lexicon holds a **150-entry** core of well-established equations: a hand-curated set layered
-with entries extracted from Wiktionary's Mycenaean Greek pages (via the kaikki.org dump, CC BY-SA):
+with entries extracted from Wiktionary's Mycenaean Greek pages (via the kaikki.org dump, CC BY-SA);
 only entries whose etymology *states* the Ancient Greek equation are taken, so every bridge is
 source-attested rather than reconstructed. A few words resolve to a compound where the Greek is
 itself two roots: e.g. `RA-WA-KE-TA` → `λαὸς + ἡγέομαι`.
@@ -215,7 +215,7 @@ aegean.greek.gloss(lemma2)
 The LSJ source carries some untransliterated beta-code, so a glyph occasionally surfaces raw: here
 `(a)/nac)` is the beta-code for `(ἄναξ)`.
 
-## The full DAMOS corpus; `aegean.load("damos")`
+## The full DAMOS corpus — `aegean.load("damos")`
 
 The most complete edition of the Mycenaean corpus is **DAMOS** (the Database of Mycenaean at Oslo,
 F. Aurora), published under **CC BY-NC-SA 4.0**. pyaegean hosts the DAMOS transliterations and core
@@ -225,7 +225,7 @@ metadata as a fetched-on-demand release asset, so the whole corpus is one call a
 import aegean
 
 corpus = aegean.load("damos")        # fetches ~3 MB to the cache on first use, then offline
-len(corpus.documents)                # 5932; Knossos, Pylos, Thebes, Mycenae, Tiryns, vases…
+len(corpus.documents)                # 5932 — Knossos, Pylos, Thebes, Mycenae, Tiryns, vases…
 
 doc = corpus.documents[0]
 doc.id                               # 'KN Fp(1) 1 + 31 (138)'
@@ -265,7 +265,7 @@ The sites, busiest first (real counts):
 | Tiryns | 27 |
 | (plus inscribed vases: Thebes, Khania, Tiryns, Mycenae…) | |
 
-The whole thing is browsable from the shell too; `aegean` treats `damos` like any fetched corpus:
+The whole thing is browsable from the shell too: `aegean` treats `damos` like any fetched corpus:
 
 ```bash
 aegean info damos              # size, provenance, license, citation
@@ -324,7 +324,7 @@ rows = hand_keyness(corpus, "117")           # what does Hand 117 write more tha
 `HandProfile` carries: `hand`, `doc_count`, `token_count`, `word_count`, `sites` (a `{site: tablets}`
 map), `periods`, and `top_words`. `scribal_hands` takes `top_n=` (how many top words) and
 `min_docs=` (drop hands below a threshold). Per-hand **dispersion** is just the standard helper over
-the hand's slice; `dispersion(corpus.filter(scribe="117"), "ku-ta-to")`.
+the hand's slice: `dispersion(corpus.filter(scribe="117"), "ku-ta-to")`.
 
 The hand layer is script-agnostic: any corpus whose documents set `meta.scribe` works. DAMOS is the
 one that ships with hands today.
@@ -388,12 +388,12 @@ accounts: every token securely read, at least one total within tolerance (10% by
 Aegean metrology is imperfectly understood). They're a good "trust the arithmetic" filter for a
 drill set.
 
-The reconciliation is heuristic: section boundaries are inferred: so a balance is **evidence, not
+The reconciliation is heuristic (section boundaries are inferred), so a balance is **evidence, not
 proof**, exactly as for Linear A. See [Limitations](Limitations).
 
-## The bundled sample; `aegean.load("linearb")`
+## The bundled sample — `aegean.load("linearb")`
 
-For a zero-network default, pyaegean also bundles an **18-tablet illustrative sample**; PY Ta 641
+For a zero-network default, pyaegean also bundles an **18-tablet illustrative sample**: PY Ta 641
 (the tablet that confirmed Ventris's decipherment) and PY Er 312 hand-curated, plus sixteen one-line
 excerpts from Pylos, Knossos and Mycenae tablets taken from *sourced quotations* in Wiktionary's
 Mycenaean entries (each cites its tablet and carries a translation; CC BY-SA). These are excerpts to
@@ -419,7 +419,7 @@ aegean cite linearb
 > **A note on case.** The bundled sample and the EpiDoc reader use pyaegean's uppercase token
 > convention, so the accounting markers (`TO-SO`) match and `balance_check` fires. The DAMOS
 > asset preserves DAMOS's own **lowercase** transliterations (`to-so`), which the bridge and the
-> lexicon handle (they normalise case) but the accounting markers do not: so `balance_check` over
+> lexicon handle (they normalise case) but the accounting markers do not — so `balance_check` over
 > the raw DAMOS corpus will report nothing. To run the accounting over DAMOS, uppercase the relevant
 > tokens first, or import your own copy through the EpiDoc path below (which uppercases on import).
 
@@ -429,7 +429,7 @@ aegean cite linearb
 
 LiBER's interface exports a selection by copy-to-clipboard ("e.g., to be pasted into an *Excel*
 spreadsheet"). Your own copied selection: your use, under LiBER's terms; pyaegean fetches and
-re-hosts nothing: saves as a CSV with columns like `id,site,text`. The one-step path is the
+re-hosts nothing; saves as a CSV with columns like `id,site,text`. The one-step path is the
 `from_csv` importer (or `aegean import sel.csv -o liber.db --script linearb` with no Python):
 
 ```python
@@ -443,7 +443,7 @@ corpus = from_csv(
 ```
 
 `from_csv` stamps a generic *user-supplied* provenance. When you want the licensing recorded
-explicitly: the right move for LiBER material: build through `Corpus.from_records` instead, which
+explicitly (the right move for LiBER material) build through `Corpus.from_records` instead, which
 takes your own `provenance=`:
 
 ```python
@@ -459,8 +459,8 @@ corpus = aegean.Corpus.from_records(
     records, script_id="linearb",
     provenance=aegean.Provenance(
         source="My LiBER selection (manual export)",
-        license="© CNR Edizioni: all rights reserved; personal research use",
-        citation="LiBER; Linear B Electronic Resources (Del Freo & Di Filippo, CNR).",
+        license="© CNR Edizioni — all rights reserved; personal research use",
+        citation="LiBER — Linear B Electronic Resources (Del Freo & Di Filippo, CNR).",
     ),
 )
 ```

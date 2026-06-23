@@ -2,8 +2,8 @@
 
 This page is for the people pyaegean most wants to hear from: Aegean
 epigraphers, Mycenologists, classical philologists, historical linguists. It
-explains the one thing that matters most for trusting a result (the line
-between settled scholarship and machine-generated hypothesis**: and then gives
+explains the one thing that matters most for trusting a result: **the line
+between settled scholarship and machine-generated hypothesis**, and then gives
 you the concrete tools to *audit* a result, *cite* it correctly, and *correct or
 extend* the toolkit where your judgement says it's wrong. Your corrections are
 part of how it stays honest.
@@ -18,7 +18,7 @@ example is copy-pasteable.
 
 pyaegean draws a hard line between settled scholarship and machine-generated
 hypotheses, and labels every result accordingly. The toolkit will *never* hand
-you a Linear A "translation" dressed up as fact: and where it does generate a
+you a Linear A "translation" dressed up as fact, and where it does generate a
 reading, the exploratory tag travels with the text.
 
 There are three registers:
@@ -41,7 +41,7 @@ states are exhaustive:
 
 | `ReadingStatus` | Meaning | EpiDoc / Leiden |
 |---|---|---|
-| `certain` | securely read (the default) |; |
+| `certain` | securely read (the default) |— |
 | `unclear` | damaged but read | `<unclear>` / underdot |
 | `restored` | editorially supplied | `<supplied>` / `[ ]` |
 | `lost` | not preserved / lacuna | `<gap>` / `[---]` |
@@ -70,7 +70,7 @@ print(dict(counts))
 Before any result feeds your work, ask the corpus where it came from. There's a
 one-line CLI answer and a programmatic one.
 
-**CLI)
+**CLI**
 
 ```bash
 aegean info lineara
@@ -86,10 +86,10 @@ aegean info lineara
  license            Apache-2.0 (corpus JSON); facsimile imagery © École
                     Française d'Athènes, not redistributed
  citation           Godart, L. & Olivier, J.-P. (1976–1985). Recueil des
-                    inscriptions en linéaire A.: https://github.com/mwenge/lineara.xyz
+                    inscriptions en linéaire A. — https://github.com/mwenge/lineara.xyz
 ```
 
-**Python)
+**Python**
 
 ```python
 import aegean
@@ -108,7 +108,7 @@ data from the Unicode Character Database. Treat it accordingly:
 aegean info linearb
 # … license: Sign data from the Unicode Character Database (Unicode-3.0).
 #            Sample transliterations are scholarly facts, bundled as illustrative
-#            excerpts: not a corpus.
+#            excerpts — not a corpus.
 ```
 
 For full-corpus Mycenaean work, bring your own (DAMOS, LiBER): see
@@ -122,9 +122,9 @@ For full-corpus Mycenaean work, bring your own (DAMOS, LiBER): see
 
 Every syllabic sign resolves to its glyph, codepoint, sound value, and
 script-specific attributes. This is **established** data with a Unicode/edition
-source: so a wrong value here is a *correction*, with a path in §6.
+source, so a wrong value here is a *correction*, with a path in §6.
 
-**CLI)
+**CLI**
 
 ```bash
 aegean sign linearb KU
@@ -162,7 +162,7 @@ aegean sign lineara DA --json
 }
 ```
 
-**Python)
+**Python**
 
 ```python
 import aegean
@@ -219,7 +219,7 @@ to (§6.3): pure phonotactics would give `εἰ-σφέ-ρω`; the correct divisi
 
 ---
 
-## 4. Citing correctly: cite the edition, not the convenience layer
+## 4. Citing correctly — cite the edition, not the convenience layer
 
 When a result feeds academic work, cite the **underlying edition**, not
 pyaegean's wrapper. Three call sites produce a ready reference, and all of them
@@ -230,13 +230,13 @@ record the *exact subset* you used.
 | A whole corpus | `Corpus.cite(style=…)` / `aegean cite <id>` | `plain`, `bibtex`, `apa` |
 | A filtered subset | `corpus.filter(...).cite()` / `aegean cite <id> --site …` | same: note records the filter |
 | A query result set | `QueryResults.cite(style=…)` | same: note records the query |
-| The raw provenance | `corpus.provenance.cite()` / `.bibtex()` / `.apa()` |; |
+| The raw provenance | `corpus.provenance.cite()` / `.bibtex()` / `.apa()` |— |
 
-**CLI: plain, BibTeX, and a subset)
+**CLI: plain, BibTeX, and a subset**
 
 ```bash
 aegean cite lineara
-# Godart, L. & Olivier, J.-P. (1976–1985). Recueil des inscriptions en linéaire A.: https://github.com/mwenge/lineara.xyz
+# Godart, L. & Olivier, J.-P. (1976–1985). Recueil des inscriptions en linéaire A. — https://github.com/mwenge/lineara.xyz
 
 aegean cite lineara --style bibtex
 # @misc{lineara-corpus,
@@ -247,7 +247,7 @@ aegean cite lineara --style bibtex
 # }
 
 aegean cite lineara --site "Haghia Triada"
-# … Recueil des inscriptions en linéaire A.: https://github.com/mwenge/lineara.xyz
+# … Recueil des inscriptions en linéaire A. — https://github.com/mwenge/lineara.xyz
 #   [subset: filter(site='Haghia Triada') → 1110 of 1721 documents]
 ```
 
@@ -255,7 +255,7 @@ The subset note is the point: a reviewer can see you cited *1110 Haghia Triada
 documents*, not "the corpus." The `aegean cite` filter flags are `--site`,
 `--period`, `--scribe`, `--support`.
 
-**Python: a query result set cites itself)
+**Python: a query result set cites itself**
 
 ```python
 import aegean
@@ -277,7 +277,7 @@ the full per-source rights table.
 
 ## 5. Validating an exploratory result
 
-Exploratory output is only as good as the evidence under it: so the toolkit
+Exploratory output is only as good as the evidence under it, so the toolkit
 makes that evidence *visible*. Every AI capability returns an `ExploratoryResult`
 you can audit three ways.
 
@@ -288,9 +288,9 @@ you can audit three ways.
 | Translate | `ai.translate(text, …)` | `aegean ai translate` | hybrid local-grounding → LLM translation |
 | Gloss | `ai.gloss(text, …)` | `aegean ai gloss` | interlinear word-by-word gloss |
 | Decipher | `ai.decipher_hypotheses(seq, …)` | `aegean ai hypotheses` | cautious Linear A hypotheses, each tied to evidence |
-| NLP assist | `ai.nlp_assist(text, …)` |; | disambiguate lemma/POS where the rules are unsure |
+| NLP assist | `ai.nlp_assist(text, …)` |— | disambiguate lemma/POS where the rules are unsure |
 | Ask | `ai.ask(q, grounding=…)` | `aegean ai ask` | answer **only** from supplied grounding |
-| Summarize | `ai.summarize(text, …)` |; | faithful summary of an excerpt |
+| Summarize | `ai.summarize(text, …)` |— | faithful summary of an excerpt |
 | Extract | `ai.extract(text, schema=…)` | `aegean ai extract` | structured JSON into `result.data` |
 
 Providers are optional extras, key-gated; the registered set is fixed:
@@ -307,7 +307,7 @@ Pick one with `--provider`; the model is `--model` or a `<PROVIDER>_MODEL` env
 var (point `ANTHROPIC_MODEL` at the latest flagship). See [AI Layer](AI-Layer)
 for keys and the [anthropic] / [openai] / [grok] / [gemini] extras.
 
-### Audit #1: the exploratory label travels with the text
+### Audit #1 — the exploratory label travels with the text
 
 ```python
 from aegean import ai
@@ -322,7 +322,7 @@ print(r.labeled())
 In Jupyter the same result renders with an unmissable red **EXPLORATORY** badge
 and its grounding listed beneath.
 
-### Audit #2; `trace()` shows the exact local facts it rested on
+### Audit #2 — `trace()` shows the exact local facts it rested on
 
 This is the heart of validation: a refutation is only fair if you can see what
 the model was *given*. `trace()` groups the grounding by source and ref. (Shown
@@ -355,10 +355,10 @@ On the CLI, add `--trace`:
 ```bash
 aegean ai hypotheses "KU-RO" --corpus lineara --trace
 # <hypotheses>
-# EXPLORATORY decipher via …: grounded in N item(s) from M source(s): …
+# EXPLORATORY decipher via … — grounded in N item(s) from M source(s): …
 ```
 
-If a trace says **`grounding: none (ungrounded generation: weigh accordingly)`**,
+If a trace says **`grounding: none (ungrounded generation — weigh accordingly)`**,
 the answer rested on the model's parametric knowledge alone: discount it
 heavily. The grounding helpers that *fill* a trace, all local and
 non-generative:
@@ -373,11 +373,11 @@ non-generative:
 hidden inside an inscription you're analysing can't steer the model
 (prompt-injection awareness).
 
-### Audit #3: measure grounding fidelity like an accuracy number
+### Audit #3 — measure grounding fidelity like an accuracy number
 
 The generative layer's value rests on **grounding fidelity**, not authority, so
 it's measured the way the lemmatizer is: fixed cases, known evidence, scored for
-two things (groundedness** (did the answer use the evidence it should?) and
+two things: **groundedness** (did the answer use the evidence it should?) and
 **fabrication** (did it assert anything the evidence doesn't support?).
 
 ```bash
@@ -415,7 +415,7 @@ on [AI Layer](AI-Layer).
 
 ---
 
-## 6. How to help: corrections, validations, contributions
+## 6. How to help — corrections, validations, contributions
 
 Three lightweight paths, each a GitHub issue form (New issue → pick a template).
 Attribution is **first-class**: contributed facts keep their source.
@@ -459,7 +459,7 @@ right (so you can only add real exceptions):
 ```python
 # a compound that pure phonotactics would missplit (Smyth §140):
 from aegean import greek
-greek.syllabify("προσφέρω")     # ['προσ', 'φέ', 'ρω'] : a curated exception
+greek.syllabify("προσφέρω")     # ['προσ', 'φέ', 'ρω']  — a curated exception
 # add new ones to _EXCEPTIONS in src/aegean/greek/syllabify.py with the division
 ```
 
@@ -482,7 +482,7 @@ agreed before code is written.
 You don't have to wait for a contribution to land to use your own material with
 the full API. `Corpus.from_records(...)` turns plain dict records (with `id`,
 text as `lines`/`words`/`text`, optional per-token `status`/`alt`, and `meta`)
-into a `Corpus` that filters, queries, exports, and cites like the bundled ones —
+into a `Corpus` that filters, queries, exports, and cites like the bundled ones:
 and you can attach your own `Provenance` so citations stay honest. If your
 material is already plain text or a CSV, the `aegean.io.from_text*` / `from_csv`
 importers (and the `aegean import` CLI) build the same `Corpus` for you in one

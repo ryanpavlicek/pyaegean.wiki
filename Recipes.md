@@ -20,7 +20,7 @@ you used lands in your paper's references. If you're brand new, start with
 | 4 | [What vocabulary distinguishes a site? (keyness)](#4--what-vocabulary-distinguishes-a-site-keyness) | Linear B / DAMOS | yes (DAMOS) |
 | 5 | [Sound-match a syllabic word against Greek](#5--sound-match-a-syllabic-word-against-greek) | cross-script | no |
 | 6 | [Mine word-families from an undeciphered corpus](#6--mine-word-families-from-an-undeciphered-corpus-and-cache-it) | Linear A | no |
-| 7 | [Ask a grounded question: and audit the answer](#7--ask-a-grounded-question--and-audit-the-answer) | any | API key |
+| 7 | [Ask a grounded question — and audit the answer](#7--ask-a-grounded-question--and-audit-the-answer) | any | API key |
 | 8 | [Scan a line of verse](#8--scan-a-line-of-verse) | Greek | no |
 | 9 | [Type Greek without a Greek keyboard, then syllabify](#9--type-greek-without-a-greek-keyboard-then-syllabify) | Greek | no |
 | 10 | [Read a deciphered syllabic word as Greek (the bridge)](#10--read-a-deciphered-syllabic-word-as-greek-the-bridge) | Linear B / Cypriot | no |
@@ -47,7 +47,7 @@ straight into Python/pandas.
 One thing worth knowing before you start, because the last few recipes lean on
 it: **anywhere a command takes a corpus, it takes more than an id.** A registered
 id (`lineara`), a Greek work id (`tlg0012.tlg001`), a path to a saved `.json` or
-`.db` corpus, or `-` for JSON on stdin all work the same way: so you can build a
+`.db` corpus, or `-` for JSON on stdin all work the same way — so you can build a
 database straight from a work (`aegean db build tlg0012.tlg001 -o iliad.db`), run
 `aegean stats iliad.json`, or `aegean export tlg0012.tlg002 -f csv -o odyssey.csv`
 without writing any Python. In Python the equivalent is
@@ -81,7 +81,7 @@ with open("discrepancies.json", "w", encoding="utf-8") as f:
 print(len(discrepancies), "discrepancies")   # 29
 print(ht.cite())
 # Godart, L. & Olivier, J.-P. (1976–1985). Recueil des inscriptions en linéaire A.
-#  : https://github.com/mwenge/lineara.xyz [subset: filter(site='Haghia Triada') …]
+#   — https://github.com/mwenge/lineara.xyz [subset: filter(site='Haghia Triada') …]
 ```
 
 ```bash
@@ -89,13 +89,13 @@ aegean balance lineara --json | jq '[.[] | select(.balances | not)]' > discrepan
 aegean plot balance lineara -o balance.png      # the same picture: stated vs computed
 ```
 
-The reconciliation is heuristic (section boundaries are inferred): a
+The reconciliation is heuristic (section boundaries are inferred); a
 discrepancy is a lead to inspect, not a verdict. See
 [Linear A → Accounting](Linear-A).
 
 ## 2 · Map a word's distribution
 
-*Where does KU-RO occur?* Count attestations by find-site, then place them —
+*Where does KU-RO occur?* Count attestations by find-site, then place them:
 every aligned site carries a [Pleiades](https://pleiades.stoa.org/) id:
 
 ```python
@@ -136,7 +136,7 @@ for r in aegean.greek.pipeline(text)[:3]:
 # μῆνιν → μῆνις · ἄειδε → ἀείδω · θεὰ → θεά
 
 print(iliad.cite())
-# Homer. Ἰλιάς. Digitized by the Perseus Digital Library / Open Greek and Latin.; …
+# Homer. Ἰλιάς. Digitized by the Perseus Digital Library / Open Greek and Latin. — …
 ```
 
 ```bash
@@ -161,12 +161,12 @@ The catalog of well-known works you can pass to `load_work` / `aegean greek work
 | `tlg0059.tlg002` | Plato | Apology |
 | `tlg0086.tlg010` | Aristotle | Nicomachean Ethics |
 
-That's a curated subset (25 works in all): the full canon is at
+That's a curated subset (25 works in all); the full canon is at
 [Scaife](https://scaife.perseus.org). Narrow a fetch with `--ref`, e.g.
 `aegean greek work tlg0012.tlg001 --ref 1.1-1.10`.
 
 The offline pipeline is the honest baseline; activate `--treebank` or
-`--neural` (the `[neural]` extra) for attested-gold or state-of-the-art lemmas —
+`--neural` (the `[neural]` extra) for attested-gold or state-of-the-art lemmas:
 see [Greek NLP](Greek-NLP) for the measured accuracy of each tier.
 
 ## 4 · What vocabulary distinguishes a site? (keyness)
@@ -185,7 +185,7 @@ rest = [d for d in damos.documents if d.meta.site != "Pylos"]
 
 for r in keyness(pylos, rest)[:3]:
     print(f"{r.item:10} G²={r.log_likelihood:.0f}  log-ratio={r.log_ratio:+.1f}")
-# pe-mo      G²=254  log-ratio=+8.5     ('seed': the land-tenure series)
+# pe-mo      G²=254  log-ratio=+8.5     ('seed' — the land-tenure series)
 # o-na-to    G²=226  log-ratio=+8.4     ('lease plot')
 # to-so-de   G²=210  log-ratio=+8.3
 
@@ -235,11 +235,11 @@ from aegean.analysis import nearest, phonetic_compare
 
 cmp = phonetic_compare("qa-si-re-u", "linearb", "βασιλεύς", "greek")
 print(round(cmp.similarity, 2))                    # 0.69
-print([(c.a, c.b, c.op) for c in cmp.alignment][0])  # ('q', 'b', 'sub-far'): the qʷ→b reflex
+print([(c.a, c.b, c.op) for c in cmp.alignment][0])  # ('q', 'b', 'sub-far') — the qʷ→b reflex
 
 candidates = ["ποιμήν", "βασιλεύς", "πατήρ", "θεός", "δοῦλος"]
 print(nearest("qa-si-re-u", "linearb", candidates, "greek", top=2, fold_aspiration=True))
-# [('βασιλεύς', 0.31), ('πατήρ', 0.61)]: the true cognate first, by a clear margin
+# [('βασιλεύς', 0.31), ('πατήρ', 0.61)] — the true cognate first, by a clear margin
 ```
 
 ```bash
@@ -256,7 +256,7 @@ question, not just whatever corpus is at hand.
 ## 6 · Mine word-families from an undeciphered corpus (and cache it)
 
 *Which Linear A words share a stem with a productive suffix?* Morphological
-clustering is exploratory (no known grammar) but a strong lead-generator: and
+clustering is exploratory (no known grammar) but a strong lead-generator, and
 the slowest analysis here, so switch on the opt-in cache if you'll rerun it:
 
 ```python
@@ -276,7 +276,7 @@ aegean analyze clusters lineara --top 10
 aegean cache                              # see what's cached; --clear to wipe
 ```
 
-## 7 · Ask a grounded question: and audit the answer
+## 7 · Ask a grounded question — and audit the answer
 
 *(Key-gated: needs a provider extra, e.g. `pip install "pyaegean[anthropic]"`,
 and its API key.)* Ground the model in corpus facts, then **audit** what it was
@@ -290,7 +290,7 @@ corpus = aegean.load("lineara")
 grounding = ai.corpus_context(corpus, limit=10) + ai.cooccurrence_evidence(corpus, "KU-RO")
 
 r = ai.ask("What can be said about the function of KU-RO?", grounding=grounding)
-print(r.labeled())     # [EXPLORATORY · ask · …]: the unmissable tag
+print(r.labeled())     # [EXPLORATORY · ask · …] — the unmissable tag
 print(r.trace())       # every corpus/analysis fact the answer rested on, by source
 ```
 
@@ -503,7 +503,7 @@ A high DP next to a high keyness G² is the interesting case: a word that is bot
 ## 14 · Are two words associated? (collocation stats)
 
 *Do KU-RO and KI-RO turn up in the same documents more than chance?* Four
-measures at once over the whole corpus; χ², log-likelihood, Fisher's exact, and
+measures at once over the whole corpus: χ², log-likelihood, Fisher's exact, and
 a PMI confidence interval:
 
 ```bash
@@ -587,7 +587,7 @@ print(counts.most_common())
 
 The categories are `accounting`, `libation`, `list`, `text`, `other`. These are
 rule-based labels (numeral density, known libation words, line shape), useful for
-sampling and triage: not a typology to cite as fact. See [Linear A](Linear-A).
+sampling and triage, not a typology to cite as fact. See [Linear A](Linear-A).
 
 ## 17 · Export the Greek NT as an annotated table
 
@@ -705,7 +705,7 @@ The corpus sizes that ship in the wheel, for reference:
 | `linearb` | 18 documents | a small bundled Linear B sample; load `damos` for the full corpus |
 | `cypriot` | 2 documents | bundled Cypriot syllabic sample |
 | `cyprominoan` | 2 documents | bundled Cypro-Minoan sample |
-| `greek` |; | the Greek NLP track, not a fixed corpus (`load_work` / `load_nt`) |
+| `greek` |— | the Greek NLP track, not a fixed corpus (`load_work` / `load_nt`) |
 
 Fetched corpora (`damos`, `nt`, `sigla`) are larger and pulled on first use: see
 the next recipe and [Data & Provenance](Data-and-Provenance).
@@ -771,7 +771,7 @@ aegean db add tlg0012.tlg002 -o homer.db        # then add the Odyssey
 # added/updated 24 documents in homer.db
 ```
 
-The same moves in Python; `read_corpus` does the fetching, `combine` (or
+The same moves in Python: `read_corpus` does the fetching, `combine` (or
 `Corpus.merge`) does the joining:
 
 ```python
@@ -783,7 +783,7 @@ homer = aegean.combine([
 ])
 print(len(homer.documents), "books")            # 48
 homer.to_sql("homer.db")                         # one searchable database
-print("merged" in homer.cite())                  # True: both sources named
+print("merged" in homer.cite())                  # True — both sources named
 
 # Corpus.merge(*others, dedupe=...) is the method form; Corpus.subset(ids) is
 # the inverse, carving a named subset back out by document id.
@@ -815,7 +815,7 @@ KI-RO,16
 A-TA-I-*301-WA-JA,11
 ```
 
-Keyness writes the full table: counts, totals, G², log-ratio, p: one row per
+Keyness writes the full table — counts, totals, G², log-ratio, p — one row per
 item, ready to sort in any spreadsheet:
 
 ```bash
@@ -841,8 +841,8 @@ label and grounding trace alongside the text: see [AI Layer](AI-Layer). See
 
 *Run the [compound query](#12--build-a-compound-query-and-pipe-the-json) once,
 keep the matched inscriptions as their own corpus, and feed it to any later
-command.* `query --output` writes the hits as a `.json` or `.db` corpus —
-inscriptions only: and stamps a `subset:` provenance note so the saved file
+command.* `query --output` writes the hits as a `.json` or `.db` corpus:
+inscriptions only — and stamps a `subset:` provenance note so the saved file
 still cites the exact query that built it:
 
 ```bash
@@ -864,7 +864,7 @@ aegean stats ku.json --top 5
 
 aegean cite ku.json
 # Godart, L. & Olivier, J.-P. (1976–1985). Recueil des inscriptions en linéaire A.
-#  : https://github.com/mwenge/lineara.xyz [subset: query(Word starts with: KU) → 69 documents]
+#   — https://github.com/mwenge/lineara.xyz [subset: query(Word starts with: KU) → 69 documents]
 ```
 
 Save to a `.db` instead and you get a full-text index in the same step, so the
@@ -930,7 +930,7 @@ aegean greek catalog --author plato --limit 3
 # │ tlg0059.tlg002 │ Plato  │ Apology   │ Ἀπολογία Σωκράτους │ perseus │
 # │ tlg0059.tlg003 │ Plato  │ Crito     │ Κρίτων             │ perseus │
 # └────────────────┴────────┴───────────┴────────────────────┴─────────┘
-# … and 36 more: narrow with --author/--title, or --limit 0 to list all (-o to save).
+# … and 36 more — narrow with --author/--title, or --limit 0 to list all (-o to save).
 ```
 
 The id you find (`tlg0012.tlg002`) is exactly what `load_work` /
@@ -940,7 +940,7 @@ data lacks is honestly absent: `greek.catalog("Sappho")` returns `[]`.
 
 **Or bring your own text.** Have a passage on disk already? `import` turns a
 `.txt`/folder/`.csv` into a real corpus that then works anywhere a corpus is
-accepted (recall the rule at the top of the page); `stats`, `query`, `export`,
+accepted (recall the rule at the top of the page): `stats`, `query`, `export`,
 the Greek pipeline, all of it. Greek text goes through the Greek tokenizer
 (punctuation stripped, elision handled):
 
@@ -1001,7 +1001,7 @@ full catalogue.
   sign surprisal (15) all infer structure the corpora don't mark explicitly.
   Inspect the documents they point you at.
 - **Cross-script sound-matching reads as a ranking,** not an absolute score
-  (recipe 5): defective syllabic spelling inflates distances.
+  (recipe 5); defective syllabic spelling inflates distances.
 - **The AI layer is exploratory and key-gated** (recipe 7). Every answer is a
   labeled hypothesis with a provenance trace; never quote it as a reading.
 

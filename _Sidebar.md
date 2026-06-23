@@ -2,31 +2,31 @@
 
 - [Home](Home)
 
-**Start here)
+**Start here**
 - [Getting Started](Getting-Started)
 - [Tutorial](Tutorial)
 - [Recipes](Recipes)
 - [Installation](Installation)
 
-**Aegean scripts)
+**Aegean scripts**
 - [Linear A](Linear-A)
 - [Linear B](Linear-B)
 - [Cypriot](Cypriot)
 - [Cypro-Minoan](Cypro-Minoan)
 - [Analysis](Analysis)
 
-**Greek)
+**Greek**
 - [Greek NLP](Greek-NLP)
 - [Greek Works & Books](Greek-Works-and-Books)
 - [Meters](Meters)
 
-**Capabilities)
+**Capabilities**
 - [CLI](CLI)
 - [CLI Cheatsheet](CLI-Cheatsheet)
 - [AI Layer](AI-Layer)
 - [Geography](Geography)
 
-**Reference)
+**Reference**
 - [Architecture](Architecture)
 - [Data & Provenance](Data-and-Provenance)
 - [Glossary](Glossary)

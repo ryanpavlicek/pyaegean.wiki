@@ -9,11 +9,11 @@ clay balls, cylinders, and tablets at sites such as Enkomi and (in a variant) Ug
 from Linear A and is structurally a syllabary, but its phonetic values are unknown and the language
 behind it is unidentified. pyaegean treats it like [Linear A](Linear-A): a **99-sign inventory** plus
 **sign-sequence tokenization** for exploratory work, with **no** transliteration, lexicon, or Greek
-bridge: there are no settled sound values to offer.
+bridge; there are no settled sound values to offer.
 
 **Use this page when you want to** browse the distinct signs, decompose Cypro-Minoan "words" into
 their component sign numbers, and run the same corpus/statistics tooling you'd use on the deciphered
-scripts: while staying honest that everything stops at the sign level.
+scripts, while staying honest that everything stops at the sign level.
 
 ```python
 import aegean
@@ -45,7 +45,7 @@ For the deciphered side of the toolkit (sound values, lemmas, Greek), see [Linea
 
 ## Sign inventory
 
-Built from the Unicode **"Cypro-Minoan"** block (U+12F90–U+12FF2) (99 signs**, each identified only
+Built from the Unicode **"Cypro-Minoan"** block (U+12F90–U+12FF2): **99 signs**, each identified only
 by its conventional number (`CM001`, `CM002`, …) and glyph. Because the script is undeciphered, every
 sign's `phonetic` value is `None`; the inventory is a catalogue of distinct signs, **not** a syllabary
 with sounds.
@@ -67,7 +67,7 @@ inv_list[0].glyph                     # '𒾐'  (font fallback may render it as 
 hex(inv_list[0].codepoint)            # '0x12f90'
 inv_list[0].attrs                     # {'unicodeName': 'CYPRO-MINOAN SIGN CM001', 'signClass': 'sign'}
 
-all(s.phonetic is None for s in inv_list)   # True : the whole point: no sounds
+all(s.phonetic is None for s in inv_list)   # True  — the whole point: no sounds
 ```
 
 Three lookup helpers index the same set by label, glyph, and codepoint:
@@ -124,7 +124,7 @@ aegean sign cyprominoan CM005 --json
 # }
 ```
 
-> Note: in JSON the empty `"phonetic": ""` is just how "no value" serializes: it is **not** a sound
+> Note: in JSON the empty `"phonetic": ""` is just how "no value" serializes; it is **not** a sound
 > value. In Python the same field is `None`.
 
 ### A note on the numbering
@@ -218,7 +218,7 @@ doc.meta.site, doc.meta.support, doc.meta.period
 # ('Enkomi', 'Clay ball', 'Late Cypriot (CM1)')
 ```
 
-### CLI: overview, document, citation
+### CLI — overview, document, citation
 
 ```bash
 aegean info cyprominoan
@@ -232,7 +232,7 @@ aegean info cyprominoan
 # │ signs_in_inventory │ 99                                                     │
 # │ source             │ Illustrative sample of Cypro-Minoan sign sequences     │
 # │ license            │ Sign data from the Unicode Character Database          │
-# │                    │ (Unicode-3.0). Sample sequences are illustrative;     │
+# │                    │ (Unicode-3.0). Sample sequences are illustrative —     │
 # │                    │ chosen to exercise the model, not transcriptions of    │
 # │                    │ specific edited inscriptions.                          │
 # │ citation           │ Ferrara, S. (2012–2013). Cypro-Minoan Inscriptions,    │
@@ -353,8 +353,8 @@ exploratory. For the scripts where a Greek reading **is** possible, see [Linear 
 - **No transliteration, lexicon, alignment-to-Greek, or `bridge`.** Cross-script comparison tooling
   treats Cypro-Minoan as sign sequences only.
 
-The complete, candid account of what pyaegean can and cannot claim: for this script and all the
-others: lives on the **[Limitations](Limitations)** page.
+The complete, candid account of what pyaegean can and cannot claim (for this script and all the
+others) lives on the **[Limitations](Limitations)** page.
 
 ---
 

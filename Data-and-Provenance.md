@@ -18,12 +18,12 @@ forbids re-hosting.
 Compact text data ships **inside the wheel** and works offline with zero
 third-party dependencies:
 
-- **Linear A**; `inscriptions.json`, `signs.json`, `phonetic_map.json`, `manifest.json`
-- **Linear B**; `signs.json`, `phonetic_map.json`, `lexicon.json`, `sample_inscriptions.json` (Unicode UCD)
-- **Cypriot**; `signs.json`, `phonetic_map.json`, `lexicon.json`, `sample_inscriptions.json` (Unicode UCD)
-- **Cypro-Minoan**; `signs.json`, `sample_inscriptions.json` (undeciphered: no phonetic map or lexicon)
-- **Greek**; `sample_texts.json`, `lemmata.json`, `benchmark_gold.json`, `nt_sample.json` (one NT book), `dodson.json` (Koine lexicon), `works_catalogue.json` (the offline `greek.catalog` discovery index: metadata only, no texts)
-- **Geo**; `site_coordinates.json` (approximate find-site lat/long)
+- **Linear A**: `inscriptions.json`, `signs.json`, `phonetic_map.json`, `manifest.json`
+- **Linear B**: `signs.json`, `phonetic_map.json`, `lexicon.json`, `sample_inscriptions.json` (Unicode UCD)
+- **Cypriot**: `signs.json`, `phonetic_map.json`, `lexicon.json`, `sample_inscriptions.json` (Unicode UCD)
+- **Cypro-Minoan**: `signs.json`, `sample_inscriptions.json` (undeciphered: no phonetic map or lexicon)
+- **Greek**: `sample_texts.json`, `lemmata.json`, `benchmark_gold.json`, `nt_sample.json` (one NT book), `dodson.json` (Koine lexicon), `works_catalogue.json` (the offline `greek.catalog` discovery index: metadata only, no texts)
+- **Geo**: `site_coordinates.json` (approximate find-site lat/long)
 
 Large or license-restricted assets are **never bundled**: they are fetched on
 demand into a user cache. The wheel ships only code + tiny JSON (CI's
@@ -74,8 +74,8 @@ hashed straight out of the installed wheel. Sizes are bytes.
 its path. Downloads are **sha256-verified** (when a checksum is pinned),
 **atomic** (written to a `.part` file then renamed), and **idempotent** (a
 present, valid cache entry is a no-op). Archive datasets (`extract=True`, e.g.
-`lineara-images`) are **unpacked** into a cache directory: safely (members that
-escape the directory are rejected): and `fetch()` returns that directory.
+`lineara-images`) are **unpacked** into a cache directory, safely (members that
+escape the directory are rejected), and `fetch()` returns that directory.
 
 ```python
 from aegean import data
@@ -109,7 +109,7 @@ except data.DataNotAvailableError as e:
 
 ---
 
-## The fetchable datasets: every one, with license, provenance, size
+## The fetchable datasets — every one, with license, provenance, size
 
 These are the registered remote datasets (`aegean data list`). Every one is
 **fetched to the user cache on demand and never bundled** in the Apache-2.0
@@ -123,11 +123,11 @@ wheel. Each URL and sha256 is pinned in the code; an env override
 | `lsj-index` | Prebuilt LSJ lemma→entry index | ~15 MB | CC BY-SA 4.0 (Perseus Digital Library) | Project-hosted derivative of the Perseus LSJ |
 | `grc-lemma-neural` | GreTa seq2seq lemmatizer (int8 ONNX + tokenizer + gold lookup) | ~232 MB tar.gz | CC BY-SA 4.0: derived from AGDT (3.0) + Pedalion (4.0) + Gorman (4.0) | `[neural]` extra; fine-tuned from bowphs/GreTa (Apache-2.0 base) |
 | `grc-joint` | Joint tagger-parser-lemmatizer (fp32 ONNX + tokenizer + label maps + lemma scripts/lookup) | ~518 MB tar.gz | CC BY-SA 4.0: derived from AGDT (3.0) + Gorman (4.0) + Pedalion (4.0) | `[neural]` extra; GreBerta-based (Apache-2.0 base), eval folds excluded |
-| `sigla-corpus` | SigLA-derived Linear A dataset v2: 781 docs, SigLA's word division (1,376 words) + commodity ideograms | ~1.2 MB JSON | CC BY-NC-SA 4.0 (SigLA; Salgarella & Castellan) | Decoded from the SigLA web-app payload; drawings stay at sigla.phis.me |
-| `damos-corpus` | DAMOS Linear B corpus v2: ~5,900 tablets, transliterations + metadata | ~3 MB JSON | CC BY-NC-SA 4.0 (DAMOS; F. Aurora) | Decoded from the DAMOS public API; no imagery |
+| `sigla-corpus` | SigLA-derived Linear A dataset v2: 781 docs, SigLA's word division (1,376 words) + commodity ideograms | ~1.2 MB JSON | CC BY-NC-SA 4.0 (SigLA: Salgarella & Castellan) | Decoded from the SigLA web-app payload; drawings stay at sigla.phis.me |
+| `damos-corpus` | DAMOS Linear B corpus v2: ~5,900 tablets, transliterations + metadata | ~3 MB JSON | CC BY-NC-SA 4.0 (DAMOS: F. Aurora) | Decoded from the DAMOS public API; no imagery |
 | `nt-corpus` | Greek NT (Nestle 1904): 260 chapters / ~137,800 tokens, gold lemma + Robinson morph + Strong's + UD UPOS | ~16 MB JSON | CC0-1.0 (morphology/lemmas/Strong's); base text public domain | From biblicalhumanities/Nestle1904; **may be redistributed** (CC0) |
 | `workbench-app` | Prebuilt Linear A Research Workbench static web app (archive) | ~3 MB tar.gz | Apache-2.0 (build); embedded Linear A data is GORILA-derived | Served locally by `aegean workbench` |
-| `linearb-corpus` | A user-supplied Linear B export (bring-your-own) |; (no default source) | bring-your-own; DAMOS is CC BY-NC-SA 4.0, LiBER all-rights-reserved | Set `PYAEGEAN_LINEARB_CORPUS_URL` to your own licensed copy |
+| `linearb-corpus` | A user-supplied Linear B export (bring-your-own) |: (no default source) | bring-your-own; DAMOS is CC BY-NC-SA 4.0, LiBER all-rights-reserved | Set `PYAEGEAN_LINEARB_CORPUS_URL` to your own licensed copy |
 
 > **Why two licenses keep appearing.** "Project-hosted" derivatives (DAMOS,
 > SigLA, the LSJ index, the AGDT-derived models, the neural models) are republished
@@ -178,7 +178,7 @@ models; sha256-pinned). If that asset is ever unreachable, the original path
 still works: download the AGDT itself (33 `.tb.xml` files, ~75 MB, pinned to a
 fixed commit) and build/train locally. The treebank is **CC BY-SA 3.0**: the
 source treebank is never re-hosted, the derived artifacts are published under the
-same ShareAlike terms (clearly labeled), and everything is fetched to the cache —
+same ShareAlike terms (clearly labeled), and everything is fetched to the cache:
 never bundled in the Apache-2.0 wheel. Cite the AGDT in work that relies on it.
 Network is needed only on the first call. See
 [Greek NLP → Treebank-backed mode](Greek-NLP#treebank-backed-mode-opt-in).
@@ -206,7 +206,7 @@ bundled gold lemma lookup (which answers attested forms) with the neural model
 bundled, and runs torch-free on numpy + onnxruntime, loaded only on activation.
 
 Model card: the base model is **bowphs/GreTa**, an Ancient-Greek T5 released under
-**Apache-2.0**. pyaegean fine-tunes it into a form→lemma seq2seq on the **AGDT)
+**Apache-2.0**. pyaegean fine-tunes it into a form→lemma seq2seq on the **AGDT**
 (CC BY-SA 3.0), **Pedalion** (CC BY-SA 4.0), and **Gorman** (CC BY-SA 4.0)
 treebanks, then exports the result to int8 ONNX. The released model is **CC BY-SA
 4.0**, fetched to the user cache and never bundled, so the wheel stays Apache-2.0.
@@ -224,7 +224,7 @@ and runs torch-free on numpy + onnxruntime, loaded only on activation.
 
 Model card: the base encoder is **bowphs/GreBerta** (Riemenschneider & Frank,
 Apache-2.0). pyaegean fine-tunes it: tagging heads, a biaffine dependency parser,
-and an edit-script lemma head: on the **AGDT** (CC BY-SA 3.0), **Gorman)
+and an edit-script lemma head: on the **AGDT** (CC BY-SA 3.0), **Gorman**
 (CC BY-SA 4.0), and **Pedalion** (CC BY-SA 4.0) treebanks, with every sentence of
 the UD-Perseus dev/test folds and all PROIEL evaluation texts **excluded from
 training** (the leakage manifest is built by `agdt_ud_overlap()`; the protocol is
@@ -254,7 +254,7 @@ https://sigla.phis.me) publishes its dataset and drawings under
 copies can be hosted. pyaegean hosts the decoded dataset (the JSON form the paper
 describes, reconstructed from the published web-app payload by
 `scripts/build_sigla_corpus.py`) as the sha256-pinned `sigla-corpus` release
-asset (781 documents** with SigLA's own word division (1,376 words) and
+asset: **781 documents** with SigLA's own word division (1,376 words) and
 commodity ideograms (~1.2 MB), fetched on demand, **never bundled** (NonCommercial
 data stays out of the Apache-2.0 wheel; the NC + ShareAlike obligations pass
 through to you). Attribution, citation, source sha256, and generation date are
@@ -270,8 +270,8 @@ s.provenance.license         # 'CC BY-NC-SA 4.0 (as published by SigLA; ...)'
 
 #### The DAMOS Linear B corpus (`damos-corpus`, `aegean.load("damos")`)
 
-**DAMOS**: the Database of Mycenaean at Oslo (F. Aurora, https://damos.hf.uio.no)
-— is the most complete edition of the Mycenaean (Linear B) corpus, published under
+**DAMOS**: the Database of Mycenaean at Oslo (F. Aurora, https://damos.hf.uio.no),
+the most complete edition of the Mycenaean (Linear B) corpus, published under
 **CC BY-NC-SA 4.0**. pyaegean hosts the transliterations and core metadata (site,
 series, chronology, Trismegistos id, scribal hands, find context, object class)
 for **~5,900 tablets**, decoded from the DAMOS public web API into compact JSON
@@ -286,7 +286,7 @@ bundled Linear B sample stands in for. Cite DAMOS (Aurora 2015) in academic work
 import aegean
 d = aegean.load("damos")
 len(d)                       # 5932 documents
-d.provenance.source          # 'DAMOS; Database of Mycenaean at Oslo (F. Aurora), ...'
+d.provenance.source          # 'DAMOS — Database of Mycenaean at Oslo (F. Aurora), ...'
 ```
 
 #### The Greek New Testament + Dodson lexicon (`nt-corpus`, `greek.load_nt`, `use_dodson`)
@@ -337,10 +337,10 @@ greek.load_work("tlg0016.tlg001", ref="1.2")        # Herodotus book 1, chapter 
 > parses TEI: run them when you actually need the text, not as a smoke test.
 
 To **discover** which work ids exist without any download, use the bundled
-discovery index `greek.catalog()` (the `works_catalogue.json` listed above) —
+discovery index `greek.catalog()` (the `works_catalogue.json` listed above):
 metadata only (id, author, English + Greek title, source), so it works **offline
 and instantly**. It covers every work with a Greek (`-grc`) edition in the two
-upstream repos at the pinned commits (1,778 works** (768 Perseus + 1,010
+upstream repos at the pinned commits: **1,778 works** (768 Perseus + 1,010
 First1KGreek). The texts themselves are still fetched on demand; only the index
 is bundled.
 
@@ -464,10 +464,10 @@ data.cache_dir()    # e.g. WindowsPath('C:/Users/you/.cache/pyaegean')
 
 ---
 
-## Data versioning: pinning for papers
+## Data versioning — pinning for papers
 
 Every dataset pyaegean can touch is versioned and hashable. `data.versions()`
-returns a reproducibility manifest with three keys; `package`, `bundled`,
+returns a reproducibility manifest with three keys: `package`, `bundled`,
 `fetched`:
 
 ```python
@@ -505,7 +505,7 @@ with open("data-versions.json", "w", encoding="utf-8") as f:
 ```
 
 The human-readable `aegean data versions` (no `--json`) prints the same content as
-a table; `package`, every `bundled/...` file with its sha256 and byte size, then
+a table: `package`, every `bundled/...` file with its sha256 and byte size, then
 every `fetched/...` asset with its sha256 and `cached` / `not cached` / `(unpinned)`
 status.
 
@@ -524,7 +524,7 @@ corpus.provenance.source
 corpus.provenance.license
 # 'Apache-2.0 (corpus JSON); facsimile imagery © École Française d'Athènes, not redistributed'
 corpus.provenance.cite()
-# 'Godart, L. & Olivier, J.-P. (1976–1985). Recueil des inscriptions en linéaire A.: https://github.com/mwenge/lineara.xyz'
+# 'Godart, L. & Olivier, J.-P. (1976–1985). Recueil des inscriptions en linéaire A. — https://github.com/mwenge/lineara.xyz'
 corpus.provenance.data_version
 # '0.8.6'
 
@@ -550,7 +550,7 @@ apparatus through a load/export cycle.
 ### From a file you already have (`aegean import`)
 
 If your text is in a **plain `.txt` file, a folder of text files, or a CSV**, import it
-in one step: no Python required: and the result works with every corpus command:
+in one step (no Python required) and the result works with every corpus command:
 
 ```bash
 aegean import myplato.txt -o myplato.json     # then: aegean stats myplato.json
@@ -577,7 +577,7 @@ io.from_csv("rows.csv", text_col="line", id_col="id", meta_cols=["period"])
 
 ### From structured records (`Corpus.from_records`)
 
-For full control: explicit token kinds, editorial status, variant readings: build from
+For full control (explicit token kinds, editorial status, variant readings) build from
 dict records:
 
 ```python
@@ -599,26 +599,26 @@ including `<unclear>`/`<supplied>` status and `<app>`/`<rdg>` variants.
 ### Variant readings
 
 `Token.alt` carries alternate readings alongside the editorial `status`. The
-EpiDoc writer emits them as a critical apparatus —
+EpiDoc writer emits them as a critical apparatus:
 `<app><lem><w>PO-ME</w></lem><rdg><w>PO-MA</w></rdg></app>` (validated against the
-official EpiDoc schema): and the reader folds them back to one token with its
+official EpiDoc schema), and the reader folds them back to one token with its
 `alt` tuple, so variants survive the EpiDoc *and* JSON round-trips.
 
 ---
 
 ## Licensing summary
 
-- **Code**; Apache-2.0.
-- **Linear A corpus JSON**; GORILA via mwenge/lineara.xyz (Apache-2.0).
-- **Linear A facsimile imagery (`lineara-images`)**; © École Française d'Athènes
+- **Code**: Apache-2.0.
+- **Linear A corpus JSON**: GORILA via mwenge/lineara.xyz (Apache-2.0).
+- **Linear A facsimile imagery (`lineara-images`)**: © École Française d'Athènes
   and other rightsholders; referenced, not redistributed.
-- **Aegean sign data (Linear B / Cypriot / Cypro-Minoan, bundled)**; Unicode
+- **Aegean sign data (Linear B / Cypriot / Cypro-Minoan, bundled)**: Unicode
   Character Database, Unicode License v3 (retain the notice).
 - **Greek sample corpus**: public-domain ancient texts (seed only).
-- **Greek treebank lexicon + models (opt-in, `agdt-derived`)**; Perseus AGDT
+- **Greek treebank lexicon + models (opt-in, `agdt-derived`)**: Perseus AGDT
   v2.1, CC BY-SA 3.0; fetched and built/used in the user cache, never bundled or
   redistributed.
-- **Greek lexicon / LSJ (opt-in, `lsj-index`)**; Perseus Liddell-Scott-Jones,
+- **Greek lexicon / LSJ (opt-in, `lsj-index`)**: Perseus Liddell-Scott-Jones,
   CC BY-SA 4.0; fetched and indexed in the user cache, never bundled or
   redistributed.
 - **Greek neural lemmatizer (opt-in `[neural]`, `grc-lemma-neural`)**: a GreTa
@@ -631,18 +631,18 @@ official EpiDoc schema): and the reader folds them back to one token with its
   3.0), Gorman (CC BY-SA 4.0), and Pedalion (CC BY-SA 4.0) treebanks, evaluation
   folds excluded from training. The model bundle is **CC BY-SA 4.0**, fetched to
   the user cache (~518 MB), never bundled; the wheel stays Apache-2.0.
-- **PROIEL / UD evaluation sets (opt-in)**; PROIEL treebank and the UD Ancient
+- **PROIEL / UD evaluation sets (opt-in)**: PROIEL treebank and the UD Ancient
   Greek treebanks, CC BY-NC-SA 3.0; fetched to the user cache for evaluation only,
   never bundled, never trained on (NonCommercial + ShareAlike).
-- **SigLA corpus (`sigla-corpus`)**; Salgarella & Castellan, CC BY-NC-SA 4.0;
+- **SigLA corpus (`sigla-corpus`)**: Salgarella & Castellan, CC BY-NC-SA 4.0;
   fetched, never bundled; NC + ShareAlike pass through to you.
-- **DAMOS corpus (`damos-corpus`)**; F. Aurora, CC BY-NC-SA 4.0; fetched, never
+- **DAMOS corpus (`damos-corpus`)**: F. Aurora, CC BY-NC-SA 4.0; fetched, never
   bundled; NC + ShareAlike pass through to you.
-- **Greek New Testament (`nt-corpus`) + Dodson lexicon (bundled)**; Nestle 1904
+- **Greek New Testament (`nt-corpus`) + Dodson lexicon (bundled)**: Nestle 1904
   base text public domain; morphology/lemmas/Strong's and the Dodson glosses are
   **CC0**, so one NT book and the Dodson lexicon are bundled and the full NT
   corpus may be redistributed.
-- **Linear A Workbench app (`workbench-app`)**; Apache-2.0 build; embedded data
+- **Linear A Workbench app (`workbench-app`)**: Apache-2.0 build; embedded data
   is GORILA-derived.
 - **Linear B bring-your-own (`linearb-corpus`)**: no default source; DAMOS is
   CC BY-NC-SA 4.0 and LiBER is all-rights-reserved (© CNR Edizioni); neither

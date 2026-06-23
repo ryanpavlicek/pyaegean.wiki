@@ -8,7 +8,7 @@ passage, look words up in a dictionary, or load and analyse a real Greek work or
 the Greek New Testament.
 
 Each stage is a plain function you can call on its own, and you can chain them
-into your own pipeline (or** call `pipeline()` once and get every field at
+into your own pipeline, **or** call `pipeline()` once and get every field at
 once. The core runs **fully offline with no API key and zero third-party
 dependencies**; the opt-in treebank, LSJ, tagger, lemmatizer, parser, and
 neural-pipeline backends fetch their data over the network on first use, then
@@ -30,7 +30,7 @@ Python, [Meters](Meters) for the metrical scansion in depth, and
 
 > **Where this fits.** The zero-dependency core optimizes for portability, an instant
 > import, transparent leakage-free evaluation, metrical scansion, and a scriptable data
-> layer. For maximum accuracy, the opt-in **[neural pipeline](#the-neural-pipeline-opt-in))
+> layer. For maximum accuracy, the opt-in **[neural pipeline](#the-neural-pipeline-opt-in)**
 > (`use_neural_pipeline`, the `[neural]` extra) is **state of the art on the UD Ancient
 > Greek benchmarks**: measured end-to-end through this package (the full protocol and
 > comparison tables live in
@@ -60,7 +60,7 @@ backends layer in extra accuracy without changing the call you make.
 | Koine (NT) gloss | `gloss_nt` / `gloss_strongs` / `lookup_nt` | `aegean greek gloss-nt` | no (bundled) |
 | One-call pipeline | `pipeline` | `aegean greek pipeline` | opt-in backends |
 | Load a real work | `load_work` | `aegean greek work` | yes (first use) |
-| Load the Greek NT | `load_nt` |; | no for one book; yes for the rest |
+| Load the Greek NT | `load_nt` |— | no for one book; yes for the rest |
 | Discover works / books | `popular_works` / `catalog` / `nt_books` | `aegean greek works` / `catalog` / `nt-books` | no |
 | Import your own text | `io.from_text` / `from_text_file` / `from_csv` / … | `aegean import` | no |
 | Reproduce the numbers | `evaluate_on_ud` / `evaluate_on_proiel` / … | `aegean greek eval` | yes (gold data) |
@@ -143,7 +143,7 @@ restores the cascades above. From the shell, add `--neural` to `tag`, `lemmatize
 `parse`, `pipeline`, or `eval` to use it for that command (the `[neural]` extra is
 required either way).
 
-**Measured; UD Ancient Greek test folds, official CoNLL 2018 evaluator, through the
+**Measured: UD Ancient Greek test folds, official CoNLL 2018 evaluator, through the
 shipped package, end-to-end from raw text** (tokens F1 99.97):
 
 | UD Perseus test | UPOS | UFeats | Lemma | UAS | LAS |
@@ -198,8 +198,8 @@ variants) and the diacritics:
 | `s1` / `s2` / `s3` | medial σ / final ς / lunate ϲ |
 
 **Lenient mode for OCR'd or messy text.** `normalize(..., lenient=True)` (CLI
-`--lenient`) repairs: and *warns about* (a `NormalizationWarning` per repair
-class; on the CLI the warnings go to stderr): the common artifacts of scanned
+`--lenient`) repairs, and *warns about* (a `NormalizationWarning` per repair
+class; on the CLI the warnings go to stderr), the common artifacts of scanned
 editions and half-converted files, instead of letting them silently break
 tokenization downstream:
 
@@ -253,7 +253,7 @@ Elision apostrophes are kept inside a single token (`ποικιλόθρον’`)
 ## Syllabification
 
 Rule-based: diphthong nuclei, "muta cum liquida" clusters that stay together,
-doubled-consonant splits, and valid Greek onsets: plus a curated **exception
+doubled-consonant splits, and valid Greek onsets, plus a curated **exception
 lexicon** for lexicalised compounds, which divide at the point of union
 (Smyth §140) where pure phonotactics would missplit.
 
@@ -330,8 +330,8 @@ aegean greek quantities "ἄνθρωπος" "μῆνιν"
 ```
 
 Baseline scope: these quantities are computed within a single word. To resolve a
-syllable's quantity *in metrical context*: across word boundaries, with the
-caesura and the ambiguities a verse line allows: use the **[metrical
+syllable's quantity *in metrical context* (across word boundaries, with the
+caesura and the ambiguities a verse line allows) use the **[metrical
 scansion](#metrical-scansion)** below, which builds on this word-level view.
 
 ## Metrical scansion
@@ -339,18 +339,18 @@ scansion](#metrical-scansion)** below, which builds on this word-level view.
 Scan a line of verse into its feet. It covers **dactylic hexameter** (the metre
 of Homer), **elegiac pentameter** (the second line of an elegiac couplet),
 **iambic trimeter** (the metre of tragic and comic dialogue), and the **aeolic
-lyric** lines. The scanner resolves each syllable's quantity *in context*
+lyric** lines. The scanner resolves each syllable's quantity *in context*:
 applying *correptio* (a long vowel shortened before another vowel), treating
 muta-cum-liquida clusters as the ambiguity they are, and counting position across
-word boundaries. The deep dive: caesura conventions, resolution, synizesis, the
-full template list: lives on the [Meters](Meters) page.
+word boundaries. The deep dive (caesura conventions, resolution, synizesis, the
+full template list) lives on the [Meters](Meters) page.
 
 The result is glyph notation you'll recognise from any commentary: **—** heavy
 (long), **⏑** light (short), **×** *anceps* (the "either" final syllable).
 
 ```python
 sc = greek.scan_hexameter("ἄνδρα μοι ἔννεπε, Μοῦσα, πολύτροπον, ὃς μάλα πολλὰ")
-sc.pattern        # '—⏑⏑|—⏑⏑|—⏑⏑|—⏑⏑|—⏑⏑|—×'   (Odyssey 1.1: five dactyls)
+sc.pattern        # '—⏑⏑|—⏑⏑|—⏑⏑|—⏑⏑|—⏑⏑|—×'   (Odyssey 1.1 — five dactyls)
 sc.meter          # 'hexameter'
 [f.name for f in sc.feet]
 # ['dactyl', 'dactyl', 'dactyl', 'dactyl', 'dactyl', 'final']
@@ -375,12 +375,12 @@ aegean greek scan --meter pentameter "κείμεθα τοῖς κείνων ῥ�
 # pentameter: dactyl, spondee, longum, dactyl, dactyl, longum; caesura: —
 ```
 
-Iambic trimeter is three metra of `×; ⏑ —`, with **resolution** of a long
+Iambic trimeter is three metra of `× — ⏑ —`, with **resolution** of a long
 element into two shorts:
 
 ```python
 greek.scan_trimeter("Διόνυσον, ὃν τίκτει ποθ' ἡ Κάδμου κόρη").pattern  # Bacchae 2
-# '×⏑⏑⏑—|×—⏑—|×—⏑×'  : the first long is resolved (Διό- = ⏑⏑)
+# '×⏑⏑⏑—|×—⏑—|×—⏑×'   — the first long is resolved (Διό- = ⏑⏑)
 ```
 
 **Aeolic lyric lines** are matched against fixed quantity templates (the choriambic
@@ -418,8 +418,8 @@ greek.scan_aeolic("ἀσυννέτημμι τὼν ἀνέμων στάσιν", 
 | `.caesura_index` | the syllable index the line breaks before |
 | `.ambiguous` | whether more than one scansion fit |
 
-To inspect the *possible* quantities of each syllable before a metre is imposed;
-useful for seeing where a line is genuinely ambiguous: use `syllable_options`:
+To inspect the *possible* quantities of each syllable before a metre is imposed
+(useful for seeing where a line is genuinely ambiguous) use `syllable_options`:
 
 ```python
 greek.syllable_options("πατρός")
@@ -434,7 +434,7 @@ otherwise fails:
 
 ```python
 greek.scan_hexameter("μῆνιν ἄειδε θεὰ Πηληϊάδεω Ἀχιλῆος").pattern
-# '—⏑⏑|—⏑⏑|——|—⏑⏑|—⏑⏑|—×'  ; Πηληϊάδεω is in the lexicon, so the line scans
+# '—⏑⏑|—⏑⏑|——|—⏑⏑|—⏑⏑|—×'   — Πηληϊάδεω is in the lexicon, so the line scans
 ```
 
 A line needing synizesis on a word **not** in the lexicon raises `ScansionError`
@@ -444,7 +444,7 @@ remain out of scope for now: see [Limitations](Limitations).
 
 ## Phonology (reconstructed IPA)
 
-Transcribe Greek to IPA for two periods; `"attic"` (Classical, default) and
+Transcribe Greek to IPA for two periods: `"attic"` (Classical, default) and
 `"koine"` (Hellenistic/Imperial).
 
 ```python
@@ -471,8 +471,8 @@ diphthongs, the date of iotacism) are scholarly judgement calls; see
 
 ## POS tagging (baseline)
 
-Coarse part-of-speech tags (Universal Dependencies inventory). Closed classes —
-article, prepositions, conjunctions, particles, pronouns, and the εἰμί copula —
+Coarse part-of-speech tags (Universal Dependencies inventory). Closed classes
+(article, prepositions, conjunctions, particles, pronouns, and the εἰμί copula)
 are tagged reliably from a lexicon; open-class words get a light suffix heuristic
 (a few verb endings, else NOUN).
 
@@ -520,7 +520,7 @@ The baseline heuristic and the treebank lookup both fall down on an *unseen* ope
 form: the heuristic just guesses NOUN, and the lookup has no entry for it. `use_tagger()`
 switches on a trained **averaged-perceptron** sequence tagger (pure Python, no heavy deps)
 that predicts a tag from suffix/prefix/shape/accent features plus left-to-right sentence
-context: so it **generalizes** to forms it has never seen.
+context, so it **generalizes** to forms it has never seen.
 
 ```python
 greek.use_tagger()        # one-time fetch of the prebuilt model (or local train as fallback), then cached
@@ -556,7 +556,7 @@ over the absolute accuracy of a full neural pipeline.
 
 Given an inflected form, `analyze` returns the morphological readings its ending
 implies: part of speech plus the relevant features (case/number/gender for
-nouns; tense/voice/mood/person/number for verbs): each with a reconstructed
+nouns; tense/voice/mood/person/number for verbs), each with a reconstructed
 lemma. Greek inflection is richly ambiguous, so a single form legitimately yields
 several candidate readings; you disambiguate with context.
 
@@ -616,7 +616,7 @@ greek.best_pos("λύεις")    # 'VERB'         (the single most likely part of
 `Analysis.lemma_certain` tells you how much to trust the lemma. When the bundled
 seed lexicon knows the form, you get the correctly **accented** lemma and
 `lemma_certain=True`. When the form is regular but out-of-vocabulary, the lemma is
-*reconstructed* from the ending (unaccented** (accent recession can't be
+*reconstructed* from the ending: **unaccented** (accent recession can't be
 derived from the ending alone) and flagged `lemma_certain=False`:
 
 ```python
@@ -696,13 +696,13 @@ To lemmatize **unseen** forms, switch on the
 The seed table and the treebank lookup only lemmatize *attested* forms; an unseen form comes
 back unchanged. `use_lemmatizer()` switches on a trained lemmatizer that **generalizes**: from
 each (form, lemma) pair it learns a Chrupała-style **edit tree**: a recursive transform that
-keeps the shared stem and rewrites the differing prefix/suffix: so a rule learned from one
+keeps the shared stem and rewrites the differing prefix/suffix, so a rule learned from one
 word (`-ου → -ος`) applies to unseen words (`νόμου → νόμος`), and edit trees capture accent
 shifts and capitalization too. An averaged-perceptron reranker, conditioned on POS, picks the
 right tree for each form.
 
 ```python
-greek.use_tagger()        # recommended: the lemmatizer conditions on the tagger's POS
+greek.use_tagger()        # recommended — the lemmatizer conditions on the tagger's POS
 greek.use_lemmatizer()    # one-time fetch of the prebuilt model (or local train as fallback), then cached
 greek.lemmatize("ἀνθρώπων")   # 'ἄνθρωπος', even if the form was never attested
 greek.disable_lemmatizer()
@@ -717,8 +717,8 @@ lemma; everything else goes to the model.
 
 **Measured: held-out AGDT, leakage-free.** Trained on a 90% sentence split and scored on the
 disjoint 10% (via `greek.evaluate_lemmatizer()`, with *predicted* POS), it reaches **84.5%
-overall and 40.3% on unseen forms**: versus the lookup's 0% on unseen. The cached model is
-~7 MB (fetched prebuilt on first use: or trained locally if the asset is unreachable: never
+overall and 40.3% on unseen forms**, versus the lookup's 0% on unseen. The cached model is
+~7 MB (fetched prebuilt on first use, or trained locally if the asset is unreachable, never
 bundled).
 
 This is real generalization from a zero-dependency model (0% → 40% on unseen, competitive
@@ -739,7 +739,7 @@ pip install "pyaegean[neural]"      # onnxruntime + tokenizers; no torch
 
 ```python
 greek.use_neural_lemmatizer()       # fetches the model (~232 MB, one-time) to the cache
-greek.lemmatize("θήσονται")         # 'τίθημι'  : generated, never attested in this form
+greek.lemmatize("θήσονται")         # 'τίθημι'   — generated, never attested in this form
 greek.lemmatize("λάθωσι")           # 'λανθάνω'
 greek.disable_neural_lemmatizer()
 ```
@@ -748,8 +748,8 @@ greek.disable_neural_lemmatizer()
 aegean greek lemmatize --neural-lemmatizer "θήσονται λάθωσι"
 ```
 
-It is a **hybrid**: a bundled gold lookup answers attested (seen) forms exactly: so the model
-only generates for genuinely unseen forms: and it slots into the cascade just after the
+It is a **hybrid**: a bundled gold lookup answers attested (seen) forms exactly, so the model
+only generates for genuinely unseen forms, and it slots into the cascade just after the
 treebank lookup, ahead of the edit-tree reranker. Inference is **torch-free** (a numpy greedy
 decode over the int8 ONNX encoder/decoder via onnxruntime); the model is fetched to the cache,
 never bundled, so `import aegean` stays instant. The weights derive from CC BY-SA treebanks
@@ -759,13 +759,13 @@ fetched, not bundled.
 ## Dependency parsing (opt-in, baseline)
 
 `use_parser()` activates (on first use it fetches the prebuilt model from the shared
-AGDT-derived bundle; if that's unreachable it downloads the AGDT and trains locally —
-a few minutes) a transition-based **arc-eager** parser with an **averaged-perceptron)
+AGDT-derived bundle; if that's unreachable it downloads the AGDT and trains locally:
+a few minutes) a transition-based **arc-eager** parser with an **averaged-perceptron**
 classifier (pure Python, no heavy deps); then `parse()` turns a sentence into a
 dependency tree with the gold **AGDT/Prague** labels (SBJ, OBJ, ATR, ADV, PRED, Aux*…).
 
 ```python
-greek.use_treebank()     # optional: improves the POS/lemmas the parser feeds on
+greek.use_treebank()     # optional — improves the POS/lemmas the parser feeds on
 greek.use_parser()       # one-time train (~2–3 min) from the cached AGDT, then cached
 
 tree = greek.parse("ἐν ἀρχῇ ἦν ὁ λόγος")
@@ -790,10 +790,10 @@ A `DepTree` is a tuple of `DepToken(id, form, lemma, upos, head, relation)` with
 treebank's **gold** trees directly: `from aegean.greek.syntax import load_gold_trees`.
 
 **This is an honest baseline.** Ancient Greek is richly **non-projective** (only ~31%
-of AGDT sentences are projective), and arc-eager can build only projective trees: so
+of AGDT sentences are projective), and arc-eager can build only projective trees, so
 non-projective gold structures are out of reach and are skipped in training (a known
 limitation, not a bug). Measured on held-out AGDT with gold POS:
-**~0.67 UAS / 0.57 LAS on projective sentences, ~0.51 / 0.42 across all text)
+**~0.67 UAS / 0.57 LAS on projective sentences, ~0.51 / 0.42 across all text**
 (`greek.evaluate_parser()` reproduces these). It produces clean, correct trees for
 main-clause syntax (as above), but it is not a research-grade parser. For research-grade
 dependency trees, use the [neural pipeline](#the-neural-pipeline-opt-in)'s `--neural`
@@ -803,12 +803,12 @@ turns it off. See [Limitations](Limitations).
 
 ## Lexicon (LSJ glossing, opt-in)
 
-What does a word *mean*? `use_lsj()` switches on the full **Perseus Liddell-Scott-Jones)
+What does a word *mean*? `use_lsj()` switches on the full **Perseus Liddell-Scott-Jones**
 lexicon: it fetches the prebuilt ~15 MB index (one-time; or, if that asset is
 unreachable, downloads the ~270 MB TEI and builds the index locally), then
 `gloss`/`lookup` resolve a Greek word to its dictionary entry. Looking up an inflected
 form works: it tries the form, then lemmatizes (using the [treebank backend](#treebank-backed-mode-opt-in)
-if active) and retries: so it composes with everything above.
+if active) and retries, so it composes with everything above.
 
 ```python
 greek.use_treebank()         # optional, but lets inflected/irregular forms resolve
@@ -844,7 +844,7 @@ bundled: see [Data & Provenance](Data-and-Provenance#the-greek-lexicon-lsj-lsj-i
 ## The Greek New Testament (Koine)
 
 `greek.load_nt` loads the **Nestle 1904** Greek NT as an annotated `Corpus`: the Koine
-counterpart to `load_work`. Every token carries a gold **lemma**, a Robinson **morph)
+counterpart to `load_work`. Every token carries a gold **lemma**, a Robinson **morph**
 parse, a **Strong's** number, a reconciled UD **upos**, the **normalized** form, and a
 **gloss** in `Token.annotations` (so `to_dataframe(level="token")` surfaces them as columns):
 
@@ -910,12 +910,12 @@ cross-comparable) are in
 ## Loading real works
 
 `greek.load_work` fetches a real Greek work from Perseus (canonical-greekLit /
-First1KGreek), parses the TEI into one document per book/chapter: or, with `ref`,
+First1KGreek), parses the TEI into one document per book/chapter, or, with `ref`,
 just the section you ask for. The full corpus story (refs, editions, sources,
 export) is on [Greek Works and Books](Greek-Works-and-Books); here is the shape:
 
 ```python
-# heavy / network on first use: fetches the TEI to the cache (pinned, reproducible)
+# heavy / network on first use — fetches the TEI to the cache (pinned, reproducible)
 work = greek.load_work("tlg0012.tlg001", ref="1.1-1.10")   # Iliad, first ten lines
 ```
 
@@ -940,19 +940,19 @@ The texts are **CC BY-SA**, fetched to the cache and never bundled.
 
 ## Discovering works and books
 
-You don't have to memorise ids. Three helpers list a verified, loadable catalogue —
+You don't have to memorise ids. Three helpers list a verified, loadable catalogue:
 fully offline, no network.
 
 ```python
-greek.popular_works()   # list of {'id','author','title'}; 25 well-known works
+greek.popular_works()   # list of {'id','author','title'} — 25 well-known works
 # [{'id': 'tlg0012.tlg001', 'author': 'Homer', 'title': 'Iliad'}, …]
 
-greek.catalog()         # the FULL discovery index; 1778 works, with Greek titles
+greek.catalog()         # the FULL discovery index — 1778 works, with Greek titles
 # [{'id': 'tlg0001.tlg001', 'author': 'Apollonius Rhodius', 'title': 'Argonautica',
 #   'greek_title': 'Argonautica', 'source': 'perseus'}, …]
-len(greek.catalog(author="plato"))     # 39  : filter by author/title/source/free-text
+len(greek.catalog(author="plato"))     # 39   — filter by author/title/source/free-text
 
-greek.nt_books()        # list of {'name','aliases'}: all 27 NT books
+greek.nt_books()        # list of {'name','aliases'} — all 27 NT books
 # [{'name': 'Matt', 'aliases': ['matthew','matt','mt']}, …]
 ```
 
@@ -994,7 +994,7 @@ script.nlp.syllabify("ἄνθρωπος")        # ['ἄν', 'θρω', 'πος']
 ## Importing your own text
 
 `load_work` and `load_nt` pull *published* corpora; to run the pipeline over your
-**own** Greek: a passage you typed, a folder of `.txt` files, a CSV of lines —
+**own** Greek (a passage you typed, a folder of `.txt` files, a CSV of lines)
 turn it into a `Corpus` first with `aegean.io`. A Greek/NT `script_id` routes the
 text through the Greek tokenizer (so punctuation is stripped); any other script
 falls back to whitespace splitting.
@@ -1030,7 +1030,7 @@ are on [Greek Works and Books](Greek-Works-and-Books) and [CLI](CLI).
 `aegean.greek.benchmark` scores the pipeline against a small bundled gold set, so
 you can track how its Greek coverage is doing over time. The gold is **hand-authored
 and independent**: correct answers stated from scholarship, never read off any
-engine: which is what makes the comparison below fair.
+engine, which is what makes the comparison below fair.
 
 ```python
 from aegean.greek import benchmark
@@ -1053,14 +1053,14 @@ for stage, s in benchmark.run_benchmark().items():
 
 ```python
 benchmark.compare_modes()
-# baseline: lemma  28% (5/18)   · pos  50% (10/20)
-# treebank: lemma 100% (18/18)  · pos 100% (20/20)
+# baseline : lemma  28% (5/18)   · pos  50% (10/20)
+# treebank : lemma 100% (18/18)  · pos 100% (20/20)
 ```
 
-On this gold set the treebank lifts lemma **28% → 100%** and POS **50% → 100%)
+On this gold set the treebank lifts lemma **28% → 100%** and POS **50% → 100%**
 (morphology recall **73% → 100%**). The set is deliberately weighted toward the
 irregular, third-declension and open-class forms that separate the engines, and
-each item is attested in the AGDT: so it measures the win *where it applies*; on
+each item is attested in the AGDT, so it measures the win *where it applies*; on
 genuinely unattested forms the treebank falls back to the baseline.
 
 ### Benchmark your own pipeline
@@ -1068,7 +1068,7 @@ genuinely unattested forms the treebank falls back to the baseline.
 `compare_lemmatizers` and `compare_pos_taggers` take **any** lemma-or-POS callable you supply
 and score it on the same bundled gold set, so you can measure an external pipeline on identical
 items. The gold set is small (18 lemma / 20 POS items) and weighted toward *attested* forms, so
-it measures lexical coverage, **not** generalization to unseen text: for which the held-out
+it measures lexical coverage, **not** generalization to unseen text, for which the held-out
 evaluations below are the relevant measure.
 
 ### Held-out generalization
@@ -1082,7 +1082,7 @@ absent from training) called out separately:
 | pyaegean tagger (pure Python) | 84.4% | 83.6% |
 
 The AGDT is the tagger's own training source, so the **unseen-form** column is the honest
-generalization measure (83.6%** from a zero-dependency, pure-Python model. A fully neutral
+generalization measure: **83.6%** from a zero-dependency, pure-Python model. A fully neutral
 check, on text pyaegean never trained on, is the
 [out-of-AGDT evaluation](#neutral-evaluation-out-of-agdt) below.
 
@@ -1104,11 +1104,11 @@ default. See [Neural lemmatizer (opt-in)](#neural-lemmatizer-opt-in) above.
 
 ### Neutral evaluation (out-of-AGDT)
 
-The held-out numbers above are leakage-free *within* the AGDT: but pyaegean's backends are
+The held-out numbers above are leakage-free *within* the AGDT, but pyaegean's backends are
 all built from the AGDT, so they don't show how the system fares on text from a different
 source. `greek.evaluate_on_proiel()` (CLI `aegean greek eval proiel`) scores the active
-pipeline (`lemmatize` + `pos_tag`) against the **PROIEL treebank**: the Greek New Testament
-and Herodotus: which none of pyaegean's models have ever seen, so every form is a genuine
+pipeline (`lemmatize` + `pos_tag`) against the **PROIEL treebank** (the Greek New Testament
+and Herodotus) which none of pyaegean's models have ever seen, so every form is a genuine
 generalization test.
 
 ```python
@@ -1117,16 +1117,16 @@ greek.use_treebank(); greek.use_neural_lemmatizer()   # measure the full pipelin
 greek.evaluate_on_proiel()        # {'lemma': …, 'pos': …, 'n': …} over the PROIEL gold
 ```
 
-PROIEL is fetched to the cache on first use (CC BY-NC-SA 3.0 (evaluation only, never
+PROIEL is fetched to the cache on first use (CC BY-NC-SA 3.0: **evaluation only, never
 bundled**, like the AGDT). Lemma accuracy is the clean metric (lemmas compared after Unicode
 normalization and dropping PROIEL's `#N` homograph suffix); POS is compared under a reconciled
 tagset (PROIEL's PROPN/SCONJ collapse to pyaegean's NOUN/CCONJ, so the figure reflects real
-errors, not convention gaps). This is a neutral test **for pyaegean specifically**; PROIEL is
+errors, not convention gaps). This is a neutral test **for pyaegean specifically**: PROIEL is
 in-training for some other systems, so it is not a level field for cross-tool comparison; it
 answers "how well does pyaegean read Greek it never trained on."
 
 Pass your own gold (same schema as the bundled `benchmark_gold.json`) to any
-scorer; `score_lemmatizer`, `score_pos`, `compare_lemmatizers`,
+scorer: `score_lemmatizer`, `score_pos`, `compare_lemmatizers`,
 `compare_pos_taggers`, or `compare_modes`.
 
 ### Standard-benchmark evaluation (Universal Dependencies)
@@ -1166,7 +1166,7 @@ train), so run them only when you want to reproduce a number.
 
 The honest scope: the rule-based morphology is a high-precision baseline over the
 *regular* paradigms (athematic/contract/irregular forms need the treebank); the
-arc-eager parser is projective-only (Greek is ~31% projective: use the neural
+arc-eager parser is projective-only (Greek is ~31% projective; use the neural
 parse for research); the IPA is a reconstruction with judgement calls; scansion
 covers dactylic/elegiac/iambic and the aeolic lyric lines but not dactylo-epitrite
 or free astrophic lyric, and synizesis is lexical, never guessed. The full list,

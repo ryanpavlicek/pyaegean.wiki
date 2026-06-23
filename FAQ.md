@@ -21,8 +21,8 @@ Start with [Getting Started](Getting-Started).
 Python can't find the library. Almost always one of:
 
 1. **Your virtual environment isn't active.** Re-activate it (you do this every
-   new terminal session); `.venv\Scripts\Activate.ps1` on Windows,
-   `source .venv/bin/activate` on macOS/Linux: then try again. See
+   new terminal session): `.venv\Scripts\Activate.ps1` on Windows,
+   `source .venv/bin/activate` on macOS/Linux, then try again. See
    [Getting Started, Step 3](Getting-Started#step-3--make-a-project-folder-with-its-own-environment).
 2. **It isn't installed in *this* environment.** Run `pip install pyaegean`.
 3. You installed with one Python and are running another. Check with
@@ -60,7 +60,7 @@ to uninstall first). A few tips:
 
 - **Update an extra the same way**: keep the bracket so the optional dependencies
   upgrade too: `pip install --upgrade "pyaegean[cli]"` (or `[neural]`, `[all]`, …).
-- **Check what you'll get / what you have:)
+- **Check what you'll get / what you have:**
 
   ```bash
   pip index versions pyaegean      # versions available on PyPI
@@ -163,7 +163,7 @@ ws[0]
 
 That's a curated short list. For the **whole** reachable canon, `greek.catalog()` is an
 offline, instant index of every work with a Greek edition in the open Perseus +
-First1KGreek repos; ~1,800 of them: searchable by author, title (English or Greek), or
+First1KGreek repos: ~1,800 of them: searchable by author, title (English or Greek), or
 free text:
 
 ```python
@@ -175,7 +175,7 @@ hits[0]
 #  'greek_title': 'Εὐθύφρων', 'source': 'perseus'}
 ```
 
-Each entry's `id` goes straight to `load_work`. The catalogue is honest about coverage —
+Each entry's `id` goes straight to `load_work`. The catalogue is honest about coverage:
 it lists exactly what the open repos hold at the pinned commit, so some authors that
 aren't online upstream (Sappho, for instance) genuinely aren't in it; that's correct, not
 a gap in pyaegean.
@@ -203,11 +203,11 @@ aegean greek works
 # │ tlg0086.tlg010 │ Aristotle    │ Nicomachean Ethics               │
 # └────────────────┴──────────────┴──────────────────────────────────┘
 # Load one with, e.g.:  aegean greek work tlg0012.tlg001 --ref 1.1-1.10
-# This is a curated subset: search the full ~1,800-work canon with `aegean greek catalog`
+# This is a curated subset — search the full ~1,800-work canon with `aegean greek catalog`
 ```
 
 A sample of the 25 curated works (the list is a starting point, **not** the whole
-canon; `load_work` takes *any* Perseus canonical-greekLit / First1KGreek CTS id;
+canon: `load_work` takes *any* Perseus canonical-greekLit / First1KGreek CTS id;
 browse them all at [scaife.perseus.org](https://scaife.perseus.org)):
 
 | id | author | title |
@@ -229,7 +229,7 @@ reproducible). `ref` selects a sub-section: a book number, a `book.chapter`, or 
 verse line-range:
 
 ```python
-# minimal, network on first use: shape shown, not run here:
+# minimal, network on first use — shape shown, not run here:
 iliad = greek.load_work("tlg0012.tlg001", ref="1.1-1.10")   # Iliad, book 1, lines 1–10
 len(iliad)                  # one Document per addressed textpart
 iliad.provenance.license    # 'CC BY-SA 4.0 (Perseus Digital Library)'
@@ -403,7 +403,7 @@ That's a display/font issue, not a data problem: the text is correct underneath.
 ### I don't have a Greek keyboard
 
 You don't need one. Type **Beta Code**: the standard ASCII transliteration used by
-the TLG and Perseus: and convert:
+the TLG and Perseus — and convert:
 
 ```python
 from aegean import greek
@@ -436,7 +436,7 @@ greek.scan_hexameter("ἄνδρα μοι ἔννεπε, Μοῦσα, πολύτ�
 # '—⏑⏑|—⏑⏑|—⏑⏑|—⏑⏑|—⏑⏑|—×'
 ```
 
-The scanner covers dactylic hexameter, elegiac pentameter, and iambic trimeter —
+The scanner covers dactylic hexameter, elegiac pentameter, and iambic trimeter:
 see [Metrical scansion](Greek-NLP#metrical-scansion).
 
 ---
@@ -447,12 +447,12 @@ see [Metrical scansion](Greek-NLP#metrical-scansion).
 
 No. The core library, the full Linear A corpus, and the Greek pipeline all work
 **offline**. A few **opt-in** things touch the network *on first use*, then cache:
-the fetched corpora; `aegean.load("damos")` (the full ~5,900-tablet Linear B corpus,
-~2 MB) and `aegean.load("sigla")` (the SigLA Linear A dataset, ~1 MB) —
+the fetched corpora: `aegean.load("damos")` (the full ~5,900-tablet Linear B corpus,
+~2 MB) and `aegean.load("sigla")` (the SigLA Linear A dataset, ~1 MB):
 `greek.load_work(...)` / `greek.load_nt(...)` (real Greek texts, pinned to a commit),
 `data.fetch(...)` for large extra assets (the facsimile images), the optional AI layer,
 and the opt-in Greek backends. The treebank/LSJ/tagger/lemmatizer/parser backends now
-fetch small **prebuilt** artifacts; `greek.use_lsj()` a ~15 MB index (not 270 MB of
+fetch small **prebuilt** artifacts: `greek.use_lsj()` a ~15 MB index (not 270 MB of
 Perseus TEI), and `greek.use_treebank()` / `use_tagger()` / `use_lemmatizer()` /
 `use_parser()` one shared ~15 MB AGDT-derived bundle (no 75 MB download or local
 training): falling back to building from source if an asset is unreachable. The
@@ -463,7 +463,7 @@ pipeline, works fully offline.
 ### Do I need an API key?
 
 Only for the **[AI Layer](AI-Layer)** (translation, glossing, decipherment
-hypotheses). Everything else: analysis, scansion, morphology, statistics: needs
+hypotheses). Everything else — analysis, scansion, morphology, statistics — needs
 no key and no account. To use AI, install a provider extra and set its key, e.g.
 `pip install "pyaegean[anthropic]"` and `ANTHROPIC_API_KEY`.
 
@@ -494,7 +494,7 @@ fetched datasets).
 
 ### Is the Linear A "translation" real? Can I trust the analysis?
 
-**No: and the library is built to keep you honest about this.** Linear A is
+**No — and the library is built to keep you honest about this.** Linear A is
 **undeciphered**. The phonetic values come from Linear B as a working convention,
 and every analytical or AI method is labeled **exploratory**: evidence to weigh,
 never a translation. Treat results as leads for a human expert, not answers. See
@@ -511,11 +511,11 @@ as fact. Always verify against primary scholarship. See [AI Layer](AI-Layer) and
 
 The default rule/seed engines are an offline **baseline**: high-precision on closed
 classes (article, prepositions, pronouns…) and regular paradigms, but they miss
-irregular, third-declension, contract, and most open-class forms: and they tell you
+irregular, third-declension, contract, and most open-class forms — and they tell you
 when a result is reconstructed (`lemma_certain=False`).
 
 Several opt-in backends raise accuracy well past that baseline. The strongest is the
-**neural pipeline**; `greek.use_neural_pipeline()` (the `[neural]` extra): one joint
+**neural pipeline**: `greek.use_neural_pipeline()` (the `[neural]` extra): one joint
 model for POS, morphology, UD dependency parsing, and lemmatization, state of the art
 on the UD Ancient Greek benchmarks (96.9 UPOS / 96.1 UFeats / 94.4 lemma / 89.2 UAS /
 84.4 LAS on the Perseus test fold, measured end-to-end from raw text: see
@@ -537,22 +537,22 @@ Every corpus carries its citation, and the repo ships a `CITATION.cff`:
 ```python
 corpus = aegean.load("lineara")
 corpus.cite()           # one line; also corpus.cite("bibtex") / corpus.cite("apa")
-# Godart, L. & Olivier, J.-P. (1976–1985). Recueil des inscriptions en linéaire A.: https://github.com/mwenge/lineara.xyz
+# Godart, L. & Olivier, J.-P. (1976–1985). Recueil des inscriptions en linéaire A. — https://github.com/mwenge/lineara.xyz
 ```
 
 The citation follows the **exact subset you used**: a filtered corpus records what
-was filtered, and query results record the query —
+was filtered, and query results record the query:
 
 ```python
 from aegean.analysis import FilterRow
 
 corpus.filter(site="Haghia Triada").cite()
-# …: https://github.com/mwenge/lineara.xyz [subset: filter(site='Haghia Triada') → 1110 of 1721 documents]
+# … — https://github.com/mwenge/lineara.xyz [subset: filter(site='Haghia Triada') → 1110 of 1721 documents]
 results = corpus.query([FilterRow("word-prefix", "KU")], output="words")
 results.cite()          # … [query: Word starts with: KU → N words]
 ```
 
-Fetched Greek works carry their own provenance and license, too; `load_work`
+Fetched Greek works carry their own provenance and license, too: `load_work`
 pins the source commit and records the upstream CC BY-SA attribution:
 
 ```python
@@ -569,7 +569,7 @@ See [Data & Provenance](Data-and-Provenance) for full licensing and attribution.
 
 - **Bugs / feature requests:** [GitHub Issues](https://github.com/ryanpavlicek/pyaegean/issues)
  : please include your pyaegean version (`python -c "import aegean; print(aegean.__version__)"`).
-- **How a function behaves:** the per-domain reference pages; [Linear A](Linear-A),
+- **How a function behaves:** the per-domain reference pages: [Linear A](Linear-A),
   [Analysis](Analysis), [Greek NLP](Greek-NLP), [AI Layer](AI-Layer),
   [Greek Works and Books](Greek-Works-and-Books), [CLI](CLI).
 - **What the tools can and can't do:** [Limitations](Limitations).

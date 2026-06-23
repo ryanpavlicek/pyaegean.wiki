@@ -20,7 +20,7 @@ page is organized around them:
    [roadmap](Home#roadmap), each paired with the plan.
 
 Then two reference sections: the **measured accuracy boundaries** (the weak
-numbers, published alongside the strong ones) and the **by-design trade-offs)
+numbers, published alongside the strong ones) and the **by-design trade-offs**
 (decisions made on purpose, not bugs and not on the roadmap).
 
 Related pages: [Greek NLP](Greek-NLP) · [Meters](Meters) · [Linear A](Linear-A) ·
@@ -67,7 +67,7 @@ release.
   ```
 
   ```bash
-  # The same fact from the CLI: a read sign vs. an unread one:
+  # The same fact from the CLI — a read sign vs. an unread one:
   aegean sign lineara KU --json
   # {"label": "KU", "glyph": "𐙂", "phonetic": "ku", ...}
   aegean sign cyprominoan CM001 --json
@@ -77,7 +77,7 @@ release.
 - **The corpora are fragmentary.** Only **about 35 of the 1,721** bundled Linear A
   inscriptions carry a stated, checkable accounting total (`KU-RO`/`TO-SO`); most
   tablets are too damaged to balance. Stricter still, only a handful are *intact
-  and balancing*; `accounting.checkable_accounts(corpus)` returns the clean
+  and balancing*: `accounting.checkable_accounts(corpus)` returns the clean
   drill set. That is the nature of the evidence, not a parser gap.
 
   ```python
@@ -92,8 +92,8 @@ release.
 - **Damage is recorded, not hidden.** Where the upstream edition marked a sign as
   erased or as a damaged/bracketed reading, pyaegean keeps it as a token status
   rather than dropping it: **552** tokens load as `LOST` (across 326 documents)
-  and **120** as `UNCLEAR` (across 91 documents). In total **366 documents)
-  carry at least one such mark: so any analysis can choose to trust, weight, or
+  and **120** as `UNCLEAR` (across 91 documents). In total **366 documents**
+  carry at least one such mark, so any analysis can choose to trust, weight, or
   exclude them.
 
   ```python
@@ -105,7 +105,7 @@ release.
   print(lost, unclear)                          # 552 120
   ```
 
-- **Linear A metrology and section boundaries are contested.)
+- **Linear A metrology and section boundaries are contested.**
   `balance_check`'s line-item sections are heuristic, and the default 10%
   tolerance is a lenient cutoff chosen *because* Aegean fractional metrology is
   imperfectly understood. A reported "discrepancy" is a lead, not a verdict on
@@ -122,10 +122,10 @@ The four undeciphered/partly-read scripts at a glance:
 
 | Script | `aegean.load(...)` id | Signs | Signs with a sound value | Lexicon | Status |
 | --- | --- | --- | --- | --- | --- |
-| Linear A | `lineara` | 344 | 47 (working convention) |; | Undeciphered |
+| Linear A | `lineara` | 344 | 47 (working convention) |— | Undeciphered |
 | Linear B | `linearb` | (Linear B grid) | full grid | 150 entries | Deciphered |
 | Cypriot syllabary | `cypriot` | (ICS grid) | full grid | 17 entries | Deciphered |
-| Cypro-Minoan | `cyprominoan` | 99 | 0 |; | Undeciphered |
+| Cypro-Minoan | `cyprominoan` | 99 | 0 |— | Undeciphered |
 
 ---
 
@@ -137,7 +137,7 @@ fetched to your local cache on demand, sha256-pinned, with the upstream
 obligations passing through to you. The bundled, offline defaults stay small and
 license-clean.
 
-- **The full Linear B corpus is NonCommercial, so it is fetched, not bundled.)
+- **The full Linear B corpus is NonCommercial, so it is fetched, not bundled.**
   The most complete edition, DAMOS (Oslo), is **CC BY-NC-SA 4.0**: usable and
   redistributable, but NonCommercial. `aegean.load("damos")` fetches it
   (~5,900 tablets: Knossos, Pylos, Thebes, …, with site/chronology, scribal
@@ -158,7 +158,7 @@ license-clean.
   with typology, dimensions, periods, **SigLA's own word division** (**1,376
   words** grouped into `WORD` tokens) and commodity ideograms (`LOGOGRAM`
   tokens). SigLA is a *palaeographic* database: it records sign occurrences and
-  word division, **not** the cardinal-number quantities of the accounts: so it
+  word division, **not** the cardinal-number quantities of the accounts, so it
   carries no numeral values (use GORILA, the bundled corpus, for accounting), and
   its word division and complex-sign notation differ editorially from GORILA. The
   drawings remain at sigla.phis.me (referenced, never redistributed).
@@ -242,7 +242,7 @@ Turn on the neural pipeline (`greek.use_neural_pipeline()`, the `[neural]` extra
 and the same functions consult it instead.
 
 **Out-of-domain performance drops, as it does for every system.** The neural
-pipeline's lemma accuracy is **94.40** on the UD Perseus test fold and **90.57)
+pipeline's lemma accuracy is **94.40** on the UD Perseus test fold and **90.57**
 on UD PROIEL: a treebank none of pyaegean's models train on. Both numbers are
 always reported together.
 

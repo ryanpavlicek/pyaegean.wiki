@@ -90,7 +90,7 @@ through a single `--meter` flag.
 | `greek.scan_trimeter(line)` | iambic trimeter (with resolution) | `aegean greek scan LINE --meter trimeter` |
 | `greek.scan_aeolic(line, line_type)` | one named aeolic line | `aegean greek scan LINE --meter <line_type>` |
 | `greek.scan_line(line, meter)` | any of the above, by name | `aegean greek scan LINE --meter <meter>` |
-| `greek.syllable_options(line)` | the raw pre-metrical analysis | — |
+| `greek.syllable_options(line)` | the raw pre-metrical analysis |— |
 
 `scan_line` is the general entry point: pass `"hexameter"`, `"pentameter"`,
 `"trimeter"`, or any aeolic line name. The named functions are just convenient
@@ -149,7 +149,7 @@ element anceps). Long elements may be **resolved** into two shorts, so a
 ```python
 from aegean import greek
 
-# Antigone 1: no resolution
+# Antigone 1 — no resolution
 greek.scan_trimeter("ὦ κοινὸν αὐτάδελφον Ἰσμήνης κάρα").pattern
 # '×—⏑—|×—⏑—|×—⏑×'
 
@@ -341,7 +341,7 @@ long elements only, never on the breves or the line-final element.
 from aegean import greek
 
 sc = greek.scan_trimeter("Διόνυσον, ὃν τίκτει ποθ' ἡ Κάδμου κόρη")  # Bacchae 1
-len(sc.syllables)   # 13: one element resolved (Διό- = ⏑⏑)
+len(sc.syllables)   # 13 — one element resolved (Διό- = ⏑⏑)
 sc.pattern          # '×⏑⏑⏑—|×—⏑—|×—⏑×'
 ```
 
