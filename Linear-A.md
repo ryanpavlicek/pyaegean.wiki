@@ -6,10 +6,10 @@ the whole corpus offline and gives you tools to *explore* it: load and filter
 wildcards), check the accounting tablets' arithmetic, and sort tablets by what
 they look like they're for. You'd reach for this page to answer questions like
 "which words end in **-RO**?", "does this tablet's **KU-RO** total actually add
-up?", or "what does sign **KU** look like?" — all without writing much Python,
+up?", or "what does sign **KU** look like?": all without writing much Python,
 and with a matching command line for every method.
 
-> **Read this first — it's exploratory material.** Linear A is undeciphered. The
+> **Read this first: it's exploratory material.** Linear A is undeciphered. The
 > phonetic transcription here uses **Linear B sound values** as a working
 > convention (the two scripts share many signs), and every method on this page
 > surfaces *evidence to weigh*, never readings or translations. Numbers, totals,
@@ -56,7 +56,7 @@ aegean info lineara
 
 ## Loading the corpus
 
-The corpus is bundled in the wheel — no download, works offline.
+The corpus is bundled in the wheel: no download, works offline.
 
 ```python
 import aegean
@@ -64,10 +64,10 @@ import aegean
 corpus = aegean.load("lineara")
 len(corpus)                       # 1721
 
-doc = corpus.get("HT13")          # one Document by id (note: no space — "HT13")
+doc = corpus.get("HT13")          # one Document by id (note: no space; "HT13")
 ```
 
-There is no separate CLI "load the corpus" step — every `aegean` command takes
+There is no separate CLI "load the corpus" step: every `aegean` command takes
 the corpus id (`lineara`) as its first argument and loads it for you.
 
 ### Filtering by metadata
@@ -96,8 +96,8 @@ aegean load lineara --site "Haghia Triada" --period LMIB --limit 5
 | Period / context code | `period=` | `--period` |
 | Scribal hand | `scribe=` | `--scribe` |
 | Support (object type) | `support=` | `--support` |
-| (export the filtered set) | — | `--output / -o FILE.json` |
-| (rows shown) | — | `--limit N` (default 20) |
+| (export the filtered set) |; | `--output / -o FILE.json` |
+| (rows shown) |; | `--limit N` (default 20) |
 
 > **Site codes vs. site names.** `meta.site` is the full name (`"Haghia
 > Triada"`, `"Khania"`, …). The familiar two-letter codes (`HT`, `ZA`, `KH`)
@@ -154,7 +154,7 @@ The DataFrame views need pandas, shipped as the optional `[data]` extra
 (`pip install 'pyaegean[data]'`); everything else on this page runs on the core.
 
 ```python
-corpus.to_dataframe()                      # (1721, 10) — one row per document
+corpus.to_dataframe()                      # (1721, 10): one row per document
 corpus.to_dataframe(level="word")          # one row per WORD token
 corpus.to_dataframe(level="token")         # every token (words, numerals, …)
 ```
@@ -166,7 +166,7 @@ The document-level frame's columns are: `id`, `script_id`, `site`, `support`,
 
 ## The sign inventory
 
-The inventory is the **full Unicode Linear A repertoire** — 344 signs. Of those,
+The inventory is the **full Unicode Linear A repertoire**; 344 signs. Of those,
 **47** carry an assigned sound value (`phonetic`); the rest are carried from the
 Unicode Character Database with `attrs["source"] == "ucd"` and **no** reading,
 because Linear A is undeciphered and most of its repertoire has no agreed value.
@@ -174,15 +174,15 @@ because Linear A is undeciphered and most of its repertoire has no agreed value.
 ```python
 inv = aegean.get_script("lineara").sign_inventory
 len(inv)                           # 344
-len([s for s in inv if s.phonetic])               # 47  — the read signs
-len([s for s in inv if s.attrs.get("sharedWithLinearB")])  # 67  — shared glyphs
+len([s for s in inv if s.phonetic])               # 47 : the read signs
+len([s for s in inv if s.attrs.get("sharedWithLinearB")])  # 67 : shared glyphs
 
 sign = inv.by_label("KU")
 sign.phonetic                      # 'ku'
 sign.glyph                         # '𐙂'
 sign.codepoint                     # 67138  (the int; the CLI/JSON render it as 'U+10642')
 
-inv.to_dataframe()                 # (344, 10) — needs [data]
+inv.to_dataframe()                 # (344, 10): needs [data]
 ```
 
 The inventory DataFrame's columns are: `label`, `glyph`, `codepoint`,
@@ -212,7 +212,7 @@ aegean sign lineara KU --json
 
 The `sign` argument accepts either a label (`KU`, `*301`) or a single glyph
 character. The `attrs.confidence` field rates how secure the empirical
-sign→sound alignment is — treat it as evidence, not canon.
+sign→sound alignment is: treat it as evidence, not canon.
 
 ### Transliteration (sign → sound)
 
@@ -241,18 +241,18 @@ This is the workhorse for "find every word shaped like X." A pattern is a
 
 Matching is case-insensitive after subscript folding, so `RA₂` and `RA2` are the
 same sign. The key thing to internalize: **`*` is one whole sign, not one
-letter.** `KU-*-RO` means "KU, then any single sign, then RO" — a three-sign
+letter.** `KU-*-RO` means "KU, then any single sign, then RO": a three-sign
 word.
 
 ```python
 from aegean.analysis import word_matches_sign_pattern
-word_matches_sign_pattern("KU-NE-RO", "KU-*-RO")   # True  — three signs, middle is anything
-word_matches_sign_pattern("KU-RO",    "KU-*-RO")   # False — only two signs, * needs one in between
-word_matches_sign_pattern("KU-RO",    "**-RO")     # True  — ** allows zero-or-more before RO
-word_matches_sign_pattern("A-TA-I-*301-WA-JA", "A-**-JA")  # True — A … JA, anything between
+word_matches_sign_pattern("KU-NE-RO", "KU-*-RO")   # True : three signs, middle is anything
+word_matches_sign_pattern("KU-RO",    "KU-*-RO")   # False: only two signs, * needs one in between
+word_matches_sign_pattern("KU-RO",    "**-RO")     # True  ( allows zero-or-more before RO
+word_matches_sign_pattern("A-TA-I-*301-WA-JA", "A-**-JA")  # True; A … JA, anything between
 ```
 
-### `*-RO` — words ending in **-RO** (with one sign before)
+### `*-RO`: words ending in **-RO** (with one sign before)
 
 ```bash
 aegean search lineara "*-RO"
@@ -265,7 +265,7 @@ aegean search lineara "*-RO"
 #  RE-RO     1
 ```
 
-### `KU-*` — words starting with **KU-** (with one sign after)
+### `KU-*`: words starting with **KU-** (with one sign after)
 
 ```bash
 aegean search lineara "KU-*"
@@ -279,7 +279,7 @@ aegean search lineara "KU-*"
 #  KU-DA     1   (… KU-KA, KU-NI, KU-PA₃, KU-PI, KU-TA each 1)
 ```
 
-### `KU-*-RO` — exactly three signs, KU…RO
+### `KU-*-RO`: exactly three signs, KU…RO
 
 ```bash
 aegean search lineara "KU-*-RO"
@@ -292,7 +292,7 @@ The same searches in Python, ranked by frequency:
 ```python
 [(w, n) for w, n in corpus.word_frequencies()
  if word_matches_sign_pattern(w, "**-RO")]
-# [('KU-RO', 37), ('KI-RO', 16), ('*86-RO', 4), ('SA-RO', 4), ('KI-DA-RO', 2), ('NU-RO', 2), ...]  — 18 words
+# [('KU-RO', 37), ('KI-RO', 16), ('*86-RO', 4), ('SA-RO', 4), ('KI-DA-RO', 2), ('NU-RO', 2), ...] ; 18 words
 ```
 
 If you need the compiled form (e.g. to reuse one pattern over many words):
@@ -316,13 +316,13 @@ combine it with site/period/co-occurrence filters.
 ## Accounting reconciliation (KU-RO / PO-TO-KU-RO)
 
 `KU-RO` means "total" and `PO-TO-KU-RO` "grand total." On an accounting tablet
-you can check the stated total against the line items above it — a concrete,
+you can check the stated total against the line items above it: a concrete,
 falsifiable thing to do with an undeciphered script.
 
 > **Exploratory.** Section boundaries are heuristic and Aegean metrology is
 > contested, so a "balance" is evidence, not proof. Only **35** of the 1,721
 > tablets carry a `KU-RO` total that's checkable at all (39 total lines, since a
-> few tablets state more than one); the rest are too fragmentary — that's the
+> few tablets state more than one); the rest are too fragmentary: that's the
 > nature of the corpus, not a tool limit. Of the 39 checked lines, **8** balance
 > exactly.
 
@@ -334,7 +334,7 @@ aegean balance lineara HT13
 #  HT13  KU-RO   130.5   131.0     0.5   NO
 ```
 
-The stated total is 130½ but the six items above it sum to 131 — off by ½. The
+The stated total is 130½ but the six items above it sum to 131: off by ½. The
 Python form gives you the full record per total line:
 
 ```python
@@ -363,7 +363,7 @@ aegean balance lineara
 #  ... (39 lines across 35 documents)
 ```
 
-Add `--strict` to exit non-zero if any checked total fails to balance — handy in
+Add `--strict` to exit non-zero if any checked total fails to balance: handy in
 a script or CI step. `--json` emits the rows as machine-readable JSON.
 
 ### Intact, balancing accounts
@@ -386,7 +386,7 @@ imperfectly understood; raise or lower it to taste.
 
 ## Tablet-structure detection
 
-Sort inscriptions by what their token stream *looks* like — a quick way to find
+Sort inscriptions by what their token stream *looks* like: a quick way to find
 the accounts, the libation formulas, or the running text. These are
 **content-shape heuristics, not genre attributions**; you're expected to
 override individual calls.
@@ -446,10 +446,10 @@ values of the underlying signs are a separate, open question, and the numbered
 from aegean.scripts.lineara.commodities import COMMODITIES, commodity_head, is_lexical_word
 len(COMMODITIES)                  # 21
 commodity_head("GRA")             # 'GRA'
-commodity_head("OLE+U")           # 'OLE'   — strips the ligature modifier
-commodity_head("OVISm")           # 'OVIS'  — strips the sex marker
-commodity_head("KU-RO")           # None    — hyphenated → a syllabic word, never a logogram
-is_lexical_word("KU-RO")          # True    — a real syllabic word, not a logogram chain
+commodity_head("OLE+U")           # 'OLE'  : strips the ligature modifier
+commodity_head("OVISm")           # 'OVIS' : strips the sex marker
+commodity_head("KU-RO")           # None   : hyphenated → a syllabic word, never a logogram
+is_lexical_word("KU-RO")          # True   : a real syllabic word, not a logogram chain
 ```
 
 The most frequent commodities across the corpus (oil, grain, cyperus, figs,
@@ -491,7 +491,7 @@ lost, unclear, docs            # (552, 120, 366)
 
 So **366 of 1,721** documents carry editorial status (552 `LOST` tokens, 120
 `UNCLEAR`). The **full** Leiden apparatus (restorations, dotted readings) is
-still absent — the upstream digitization dropped it — so for edition-grade work
+still absent: the upstream digitization dropped it: so for edition-grade work
 consult **GORILA** and **SigLA** (below). The EpiDoc reader/writer round-trips
 these as `<unclear>` / `<supplied>` / `<gap>`.
 
@@ -502,14 +502,14 @@ these as `<unclear>` / `<supplied>` / `<gap>`.
 A second, independent Linear A corpus: **SigLA**, the paleographical database of
 Salgarella & Castellan (dataset published **CC BY-NC-SA 4.0**; its paper invites
 use outside the interface). pyaegean hosts the decoded dataset as a sha256-pinned
-release asset and loads it on demand — the NonCommercial obligation passes to
+release asset and loads it on demand: the NonCommercial obligation passes to
 **you**, and nothing ships in the wheel.
 
 ```python
 sigla = aegean.load("sigla")        # ~1.2 MB fetch on first use, then cached
 len(sigla)                          # 781
-doc = sigla.get("HT 13")            # note the space — SigLA ids are spaced
-doc.meta.name                       # 'HT 13 (6.1×10.5×0.8 cm)'  — physical dimensions!
+doc = sigla.get("HT 13")            # note the space; SigLA ids are spaced
+doc.meta.name                       # 'HT 13 (6.1×10.5×0.8 cm)' : physical dimensions!
 " ".join(t.text for t in doc.tokens)
 # 'KA-U-DE-TA VIN TE RE-ZA TE-TU TE-KI KU-*79-NI DA-SI-*118 I-DU-NE-SI KU-RO'
 ```
@@ -517,13 +517,13 @@ doc.meta.name                       # 'HT 13 (6.1×10.5×0.8 cm)'  — physical 
 What SigLA adds over the bundled corpus: document **typology**, find-site,
 **physical dimensions**, period, EFA plate references, SigLA's own word
 division, and a fully independent reading of each tablet (note `KU-*79-NI` where
-GORILA reads `KU-ZU-NI`) — useful for cross-checking. The two corpora broadly
+GORILA reads `KU-ZU-NI`): useful for cross-checking. The two corpora broadly
 agree on shared documents once notation differences (like `*120`↔`GRA`) are
 normalized; where they diverge it's genuine scholarly variation.
 
 One honest limit: SigLA is a *palaeographic sign* database, so it records sign
 occurrences and word division but **not** the cardinal-number quantities of the
-accounts — there are **no numeral values** here. Use the bundled GORILA corpus
+accounts: there are **no numeral values** here. Use the bundled GORILA corpus
 for accounting. Cite SigLA in academic work.
 
 All the same commands work on it (`aegean info sigla`, `aegean search sigla
@@ -551,10 +551,10 @@ aegean stats lineara --signs --top 5
 #  KA    284
 ```
 
-The full analytical toolkit — phonetic distance and alignment, cross-script
+The full analytical toolkit: phonetic distance and alignment, cross-script
 nearest-neighbour, association statistics (χ², log-likelihood, Fisher, PMI),
 collocation, morphology clustering, the compound [query engine](Analysis#query-engine),
-keyness, and dispersion — is documented on the [Analysis](Analysis) page. The
+keyness, and dispersion: is documented on the [Analysis](Analysis) page. The
 [Linear B](Linear-B) and [Cypriot](Cypriot) corpora use the same model and the
 same commands, and the Greek side lives under [Greek NLP](Greek-NLP) /
 [Meters](Meters).
@@ -581,7 +581,7 @@ same commands, and the Greek side lives under [Greek NLP](Greek-NLP) /
 
 ```python
 print(corpus.provenance.cite())
-# Godart, L. & Olivier, J.-P. (1976–1985). Recueil des inscriptions en linéaire A. — https://github.com/mwenge/lineara.xyz
+# Godart, L. & Olivier, J.-P. (1976–1985). Recueil des inscriptions en linéaire A.: https://github.com/mwenge/lineara.xyz
 ```
 
 ```bash
@@ -601,7 +601,7 @@ aegean cite lineara --site "Haghia Triada"  # cite the exact filtered subset
   boundaries for reconciliation are heuristic; the full Leiden apparatus isn't in
   the bundled data.
 - **Heuristic structure.** The accounting/libation/list/text labels are
-  content-shape rules, not genre attributions — override them freely.
+  content-shape rules, not genre attributions: override them freely.
 - **SigLA carries no quantities** and is NonCommercial; the obligation passes to
   you.
 

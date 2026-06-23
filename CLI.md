@@ -1,8 +1,8 @@
 # The `aegean` command line
 
-`aegean` is the whole toolkit from your terminal — corpora, Greek NLP, surface
+`aegean` is the whole toolkit from your terminal: corpora, Greek NLP, surface
 analysis, the fetch-to-cache data layer, SQLite, plots, and the (exploratory) AI
-layer — without writing a line of Python. If you've never used a command line
+layer: without writing a line of Python. If you've never used a command line
 before, start with [Getting Started](Getting-Started) (it shows you how to open a
 terminal); then come back here. Everything below is something you can copy, paste,
 and run.
@@ -50,7 +50,7 @@ aegean greek scan --help
 
 > **Windows note:** if polytonic Greek shows up as boxes or `?`, that's the
 > terminal font, not pyaegean. Set `PYTHONUTF8=1` and run `chcp 65001` once to
-> switch the console to UTF-8 — or just use the `--json` output, which is always
+> switch the console to UTF-8: or just use the `--json` output, which is always
 > correct, and view it in an editor. See [Getting Started](Getting-Started#seeing-greek-correctly).
 
 ## The command map
@@ -80,7 +80,7 @@ history**:
 
 ```text
 $ aegean repl
-aegean interactive shell — commands without the 'aegean' prefix.
+aegean interactive shell: commands without the 'aegean' prefix.
 Tab completes, :help lists commands, :exit or Ctrl-D quits.
 aegean> info lineara
 …the same table aegean info lineara prints…
@@ -92,9 +92,9 @@ aegean> :exit
 ```
 
 Every line is dispatched through the same command tree, so a command behaves
-exactly as it does on the regular command line — `--json`, `-o`, corpus files and
+exactly as it does on the regular command line; `--json`, `-o`, corpus files and
 work ids, all of it. A mistyped command just prints its error and leaves the shell
-open. `:help` (or `help`) prints the command list; `:exit`, `quit`, or **Ctrl-D**
+open. `:help` (or `help`) prints the command list; `:exit`, `quit`, or **Ctrl-D)
 leaves. The shell needs the `[cli]` extra (it ships `prompt_toolkit`).
 
 When standard input isn't a terminal, the shell reads one command per line instead
@@ -140,7 +140,7 @@ For the meaning of document ids like `HT13` and work ids like `tlg0012.tlg001`,
 see [Greek Works and Books](Greek-Works-and-Books) and the [Linear A](Linear-A) /
 [Linear B](Linear-B) pages.
 
-### `info` — what's in a corpus
+### `info`: what's in a corpus
 
 Size, provenance, license, and the one-line citation.
 
@@ -156,7 +156,7 @@ aegean info lineara --json
   "signs_in_inventory": 344,
   "source": "GORILA (Godart & Olivier 1976–1985) via mwenge/lineara.xyz",
   "license": "Apache-2.0 (corpus JSON); facsimile imagery © École Française d'Athènes, not redistributed",
-  "citation": "Godart, L. & Olivier, J.-P. (1976–1985). Recueil des inscriptions en linéaire A. — https://github.com/mwenge/lineara.xyz"
+  "citation": "Godart, L. & Olivier, J.-P. (1976–1985). Recueil des inscriptions en linéaire A.: https://github.com/mwenge/lineara.xyz"
 }
 ```
 
@@ -169,7 +169,7 @@ len(c)                 # 1721
 c.provenance.license   # 'Apache-2.0 (corpus JSON); …'
 ```
 
-### `load` — filter by metadata, list or export
+### `load`: filter by metadata, list or export
 
 Filter on `--site`, `--period`, `--scribe`, `--support`; without `-o` it lists
 the matches (capped by `--limit`, default 20), with `-o` it writes a
@@ -180,7 +180,7 @@ aegean load lineara --site "Haghia Triada"               # list the first 20 mat
 aegean load lineara --site "Haghia Triada" -o ht.json    # → "wrote 1110 documents to ht.json"
 ```
 
-### `show` — one document, line by line
+### `show`: one document, line by line
 
 ```bash
 aegean show lineara HT13
@@ -199,7 +199,7 @@ HT13  site=Haghia Triada  period=LMIB  scribe=HT Scribe 8  support=Tablet
 
 `--json` gives the full metadata block plus `lines` as nested token lists.
 
-### `search` — wildcard sign-pattern word search
+### `search`: wildcard sign-pattern word search
 
 `*` matches exactly one sign. Returns matching words with their frequencies.
 
@@ -215,7 +215,7 @@ aegean search lineara "KU-*-RO"
 └──────────┴───────┘
 ```
 
-### `query` — the compound-query engine
+### `query`: the compound-query engine
 
 Build a query from repeated `--where field=value` rows. Rows AND together by
 default; prefix the field with `or:` to OR a row, or `!` to negate it.
@@ -227,7 +227,7 @@ aegean query lineara --where "site-is=Haghia Triada" --where "or:id-contains=ZA"
 ```
 
 The result carries a `description` of the query and a `citation` for the exact
-subset — so the precise result set behind a figure is one `--json | jq .citation`
+subset: so the precise result set behind a figure is one `--json | jq .citation`
 away. List the queryable fields with `--fields`:
 
 ```bash
@@ -271,7 +271,7 @@ use `--output-kind words --json` if you want the word list instead.)
 > the full result set (so a pipeline never silently loses rows). Trim JSON with
 > `jq` instead, e.g. `… --json | jq '.words[:5]'`.
 
-### `stats` — frequency tables
+### `stats`: frequency tables
 
 Word frequencies by default; `--signs` counts individual signs.
 
@@ -290,7 +290,7 @@ aegean stats lineara --signs --top 5
 └──────┴───────┘
 ```
 
-### `dispersion` — how evenly an item is spread
+### `dispersion`: how evenly an item is spread
 
 Gries' DP: `0` = perfectly even across documents, `1` = concentrated in a few.
 Give one item, or omit it to rank the corpus.
@@ -310,7 +310,7 @@ aegean dispersion lineara --top 5
 └───────────┴──────┴─────────────┴───────┴────────┘
 ```
 
-### `keyness` — characteristic vocabulary of a subset
+### `keyness`: characteristic vocabulary of a subset
 
 Compares either a metadata subset against the rest of the same corpus, or one
 corpus against another (`--reference`). Reports log-likelihood (G²) and log-ratio
@@ -333,7 +333,7 @@ aegean keyness lineara --site "Zakros" --top 5
 
 > **Save a result straight to a file.** `stats`, `keyness`, `dispersion`, and
 > `search` all take `--output/-o`, and the format follows the extension: `.json`
-> (the same document as `--json`), `.csv` (a plain table — stdlib only, no pandas),
+> (the same document as `--json`), `.csv` (a plain table: stdlib only, no pandas),
 > or `.txt` (the human view). It writes silently and prints nothing else:
 >
 > ```bash
@@ -345,7 +345,7 @@ aegean keyness lineara --site "Zakros" --top 5
 > # KI-RO,16
 > ```
 
-### `balance` — accounting reconciliation
+### `balance`: accounting reconciliation
 
 Checks stated totals (`KU-RO` in Linear A, `TO-SO` in Linear B) against the sum
 of the listed items. Give one document, or omit it to sweep the whole corpus.
@@ -361,21 +361,21 @@ aegean balance lineara HT13
 └──────┴────────┴────────┴──────────┴──────┴──────────┘
 ```
 
-`--strict` makes the command exit `1` whenever any checked total fails — handy in
+`--strict` makes the command exit `1` whenever any checked total fails: handy in
 a script. See [Linear A](Linear-A) for what KU-RO discrepancies actually mean.
 
-### `cite` — cite a corpus or the exact subset
+### `cite`: cite a corpus or the exact subset
 
 ```bash
 aegean cite lineara --site "Haghia Triada"
 # Godart, L. & Olivier, J.-P. (1976–1985). Recueil des inscriptions en linéaire A.
-#   — https://… [subset: filter(site='Haghia Triada') → 1110 of 1721 documents]
+#  : https://… [subset: filter(site='Haghia Triada') → 1110 of 1721 documents]
 ```
 
 `--style` is `plain` (default), `bibtex`, or `apa`. Append a BibTeX entry to your
 bibliography with `aegean cite lineara --site Zakros --style bibtex >> paper.bib`.
 
-### `export` — JSON, CSV, Parquet, EpiDoc, SQLite
+### `export`: JSON, CSV, Parquet, EpiDoc, SQLite
 
 ```bash
 aegean export lineara -f csv -o lineara.csv               # → "wrote 1721 documents to lineara.csv (csv)"
@@ -392,14 +392,14 @@ aegean export lineara -f sqlite -o lineara.db             # same DB as `aegean d
 | `sqlite` | queryable DB with FTS5 | core |
 
 `--level token` (csv/parquet) emits one row per token and spreads per-token
-annotations — the Greek NT's lemma / morph / Strong's / gloss — into columns.
+annotations: the Greek NT's lemma / morph / Strong's / gloss: into columns.
 Filters (`--site` etc.) apply before export.
 
-### `combine` — merge several corpora into one file
+### `combine`: merge several corpora into one file
 
 Give two or more sources and one `--output/-o` (a `.json` or `.db`) and `combine`
 merges them into a single saved corpus. Each source is resolved like any corpus
-argument — an id, a saved `.json`/`.db`, a Greek work id, or `-` — so you can
+argument: an id, a saved `.json`/`.db`, a Greek work id, or `-`: so you can
 stitch works, subsets, and bundled corpora together in one go:
 
 ```bash
@@ -414,9 +414,9 @@ aegean combine lineara cypriot -o aegean-mix.json
 # wrote 1723 documents to aegean-mix.json (merged 2 sources)
 ```
 
-The merged corpus keeps a provenance that **names every source** — its citation
+The merged corpus keeps a provenance that **names every source**: its citation
 reads `Merged corpus of: …` listing each one. If two sources share a document id,
-`--on-conflict` decides what happens: `error` (the default — stop and tell you),
+`--on-conflict` decides what happens: `error` (the default: stop and tell you),
 `first` (keep the earliest), `last` (keep the latest), or `suffix` (keep both,
 appending `#2`, `#3`, … to the later ids). The same in Python:
 
@@ -432,10 +432,10 @@ just_a_few = aegean.load("lineara").subset(["HT13", "HT9a", "HT11a"])
 `--on-conflict`; `Corpus.subset(ids)` pulls out a named slice. See
 [Greek Works and Books](Greek-Works-and-Books) for the work ids you can combine.
 
-### `import` — bring your own text into a corpus
+### `import`: bring your own text into a corpus
 
 Everything above analyses corpora that pyaegean already knows about. `import` turns
-**your own** material — a plain-text file, a folder of text files, or a CSV — into a
+**your own** material: a plain-text file, a folder of text files, or a CSV: into a
 real corpus you can then `stats`, `search`, `query`, `export`, and so on. It always
 writes to `--output/-o` (a `.json` or `.db`), and the result works anywhere a corpus
 is accepted. (Greek/Koine text is run through the Greek tokenizer, which strips
@@ -460,7 +460,7 @@ aegean stats john.json --top 5                          # then analyse it like a
 └───────┴───────┘
 ```
 
-**`--split` decides how a text becomes documents** — `whole` (the default, one
+**`--split` decides how a text becomes documents**; `whole` (the default, one
 document for the whole file), `paragraph` (one per blank-line-separated block), or
 `line` (one per non-empty line). With more than one block the ids are numbered
 `<base>:1`, `<base>:2`, …; the base id is the file's stem unless you override it with
@@ -494,7 +494,7 @@ aegean show verses.json v2
 ```
 
 `--encoding` (default `utf-8`) reads non-UTF-8 files. The same lives on `aegean.io`
-in Python — `from_text`, `from_text_file`, `from_text_dir`, and `from_csv` (the CSV
+in Python; `from_text`, `from_text_file`, `from_text_dir`, and `from_csv` (the CSV
 one also takes `meta_cols=` to carry columns into document metadata):
 
 ```python
@@ -516,7 +516,7 @@ aegean stats john.txt --top 3
 #   [stderr, exit 1]
 ```
 
-### `geo` — find-site coordinates
+### `geo`: find-site coordinates
 
 ```bash
 aegean geo lineara
@@ -535,7 +535,7 @@ aegean geo lineara
 Add `-o sites.geojson` to write GeoJSON instead of printing a table (that path
 needs the `[geo]` extra). More on the map data in [Geography](Geography).
 
-### `sign` — look up one sign
+### `sign`: look up one sign
 
 Glyph, Unicode codepoint, sound value, and the raw attributes for a single sign
 in a script's inventory.
@@ -553,7 +553,7 @@ aegean sign lineara KU --json
 }
 ```
 
-### `bridge` — read a deciphered syllabic word as Greek
+### `bridge`: read a deciphered syllabic word as Greek
 
 For the deciphered scripts (`linearb`, `cypriot`): the attested Greek reading plus
 a gloss.
@@ -563,21 +563,21 @@ aegean bridge linearb po-me
 # po-me → ποιμήν   (shepherd)
 ```
 
-### `cache` — the opt-in analysis cache
+### `cache`: the opt-in analysis cache
 
 This is the *analysis* memoization cache (distinct from the *data* download cache
 under `aegean data cache`). It's off unless you enable it for the shell:
 
 ```bash
 aegean cache
-# analysis cache: off — set PYAEGEAN_ANALYSIS_CACHE=1 (or a path) to enable
+# analysis cache: off: set PYAEGEAN_ANALYSIS_CACHE=1 (or a path) to enable
 ```
 
 Set `PYAEGEAN_ANALYSIS_CACHE=1` (or a directory path) and expensive analyses
 (dispersion, keyness, clustering) are reused across runs; `aegean cache --clear`
 wipes it.
 
-### `plot` — one figure to a file
+### `plot`: one figure to a file
 
 Draws a single figure and writes it to `--output` (`.png`/`.svg`/`.pdf`). Needs
 the `[viz]` extra. The first argument is the figure kind:
@@ -600,7 +600,7 @@ aegean plot scansion "ἄνδρα μοι ἔννεπε, Μοῦσα, πολύτ�
 For `scansion` the second argument is the Greek line itself (`-` reads stdin); for
 every other kind it's a corpus name.
 
-### `workbench` — serve the Linear A Research Workbench locally
+### `workbench`: serve the Linear A Research Workbench locally
 
 ```bash
 aegean workbench                 # fetch the build (~3 MB, first use) and open it in your browser
@@ -608,13 +608,13 @@ aegean workbench --port 9000     # choose a port (default 8000); --no-browser to
 ```
 
 Fetches the sha256-pinned static build to the cache, then serves the browser UI —
-the corpus, maps, and analysis modules — at `http://localhost:8000/` until you
+the corpus, maps, and analysis modules: at `http://localhost:8000/` until you
 press Ctrl+C. If the Linear A facsimile imagery is already cached
 (`aegean data fetch lineara-images`), the picture browser works too.
 
 ---
 
-## Greek NLP — `aegean greek …`
+## Greek NLP; `aegean greek …`
 
 The full Ancient Greek pipeline from the shell. The zero-dependency stages run the
 moment you install; the heavier backends are opt-in flags (next section). Full
@@ -669,7 +669,7 @@ greek.betacode_to_unicode("mh=nin")            # 'μῆνιν'
 ### Scansion (`scan`)
 
 `scan` checks a line against a fixed metrical template and prints the pattern,
-the feet, and the caesura — or exits `1` with the reason if the line declines.
+the feet, and the caesura: or exits `1` with the reason if the line declines.
 Synizesis is lexical, not guessed: a line that only scans via synizesis on a word
 outside the curated lexicon declines rather than inventing a fit.
 
@@ -690,7 +690,7 @@ aegean greek scan "λόγος"
 
 | name | metre |
 |---|---|
-| `hexameter` | dactylic hexameter (Homer) — the default |
+| `hexameter` | dactylic hexameter (Homer): the default |
 | `pentameter` | elegiac pentameter (the second line of an elegiac couplet) |
 | `trimeter` | iambic trimeter (tragic/comic dialogue) |
 | `glyconic` · `pherecratean` · `adonean` | aeolic cola |
@@ -734,7 +734,7 @@ aegean greek gloss-nt λόγος --full
 aegean greek gloss-nt 3056 --strongs        # look up by Strong's number
 ```
 
-`gloss-nt` uses the **bundled** CC0 Dodson lexicon — no download. The classical
+`gloss-nt` uses the **bundled** CC0 Dodson lexicon: no download. The classical
 `gloss` command uses the larger LSJ index instead and activates it on first use
 (`~270 MB`, or `~15 MB` if `lsj-index` is fetched). See the backend section below.
 
@@ -751,11 +751,11 @@ to stderr); after that, everything is offline.
 | `--lemmatizer` | the edit-tree lemmatizer | trains from the AGDT |
 | `--parser` | the pure-Python arc-eager dependency parser | trains from the AGDT |
 | `--neural-lemmatizer` | the GreTa seq2seq lemmatizer (`[neural]`) | ~232 MB model |
-| `--neural` | the **joint neural pipeline** — best tagger/parser/lemmatizer (`[neural]`) | ~518 MB model |
+| `--neural` | the **joint neural pipeline**: best tagger/parser/lemmatizer (`[neural]`) | ~518 MB model |
 | `--lsj` | LSJ glossing (also set by `greek gloss`) | ~270 MB (or ~15 MB index) |
 
 ```bash
-# heavy — fetches the model on first use, then offline:
+# heavy: fetches the model on first use, then offline:
 aegean greek pipeline "ἐν ἀρχῇ ἦν ὁ λόγος." --neural
 aegean greek parse "ἐν ἀρχῇ ἦν ὁ λόγος" --neural          # UD dependency tree
 aegean greek tag "…" --treebank --tagger                  # AGDT lookup + perceptron tagger
@@ -777,7 +777,7 @@ aegean greek works
 # tlg0012.tlg002  Homer         Odyssey
 # tlg0011.tlg002  Sophocles     Antigone
 # tlg0059.tlg030  Plato         Republic
-# …  (curated subset — the full canon is at https://scaife.perseus.org)
+# …  (curated subset: the full canon is at https://scaife.perseus.org)
 
 # heavy (network on first use):
 aegean greek work tlg0012.tlg001                 # the Iliad: 24 books, ~127k tokens
@@ -791,7 +791,7 @@ edition file.
 
 **`catalog` is the full discovery index behind `works`.** Where `works` lists 25
 curated highlights, `catalog` searches the **complete** bundled metadata for every
-work with a Greek edition in Perseus canonical-greekLit + First1KGreek — 1,778 works
+work with a Greek edition in Perseus canonical-greekLit + First1KGreek; 1,778 works
 in all (768 from `perseus`, 1,010 from `first1k`). It's offline and instant: just
 metadata, no fetch. Any id it prints goes straight to `aegean greek work`.
 
@@ -813,7 +813,7 @@ aegean greek catalog --author plato --limit 8
 │ tlg0059.tlg008 │ Plato  │ Statesman  │ Πολιτικός          │ perseus │
 └────────────────┴────────┴────────────┴────────────────────┴─────────┘
 
-… and 31 more — narrow with --author/--title, or --limit 0 to list all (-o to save).
+… and 31 more: narrow with --author/--title, or --limit 0 to list all (-o to save).
 Load one with, e.g.:  aegean greek work tlg0012.tlg001 --ref 1.1-1.10
 ```
 
@@ -847,11 +847,11 @@ aegean greek catalog herodotus --json
 
 ```bash
 aegean greek catalog --author aristophanes --source perseus -o aristophanes.csv
-# wrote 11 works to aristophanes.csv     (id,author,title,greek_title,source — one row per work)
+# wrote 11 works to aristophanes.csv     (id,author,title,greek_title,source: one row per work)
 ```
 
 Coverage is exactly what those open repositories hold at the pinned commit, so some
-authors are genuinely absent upstream and therefore here too — `aegean greek catalog
+authors are genuinely absent upstream and therefore here too; `aegean greek catalog
 sappho` honestly returns nothing rather than inventing an entry:
 
 ```bash
@@ -879,7 +879,7 @@ The exact figures and how they were measured are on [Greek NLP](Greek-NLP) and
 
 ---
 
-## Analysis — `aegean analyze …`
+## Analysis; `aegean analyze …`
 
 Exploratory **surface** analyses over the (largely undeciphered) Aegean material:
 evidence to weigh, not conclusions. Full method notes are on [Analysis](Analysis).
@@ -918,7 +918,7 @@ aegean analyze nearest qa-si-re-u greek --top 5 --json
 
 `--script-a`/`--script-b` choose the scripts (`greek` · `lineara` · `linearb` ·
 `cypriot`); `--fold-aspiration` maps θ/φ/χ → t/p/k, which is fairer against
-defective syllabic spelling. These numbers are exploratory — read the alignment
+defective syllabic spelling. These numbers are exploratory: read the alignment
 and the *ranking*, not the absolute distance.
 
 ### Association and co-occurrence
@@ -938,11 +938,11 @@ aegean analyze hands damos                  # scribal-hand profiles (needs a han
 aegean analyze hands damos --hand "Knossos 103"   # one hand's characteristic vocabulary (keyness)
 ```
 
-`hands` needs a corpus that records a scribe per document — DAMOS does, so it
+`hands` needs a corpus that records a scribe per document; DAMOS does, so it
 fetches on first use; the bundled `lineara` records HT scribes too.
 
 > **Save any of these to a file.** `assoc`, `cooccur`, `clusters`, and `hands` all
-> take `--output/-o`, with the format set by the extension — `.json`, `.csv`
+> take `--output/-o`, with the format set by the extension; `.json`, `.csv`
 > (stdlib, no pandas), or `.txt`:
 >
 > ```bash
@@ -952,7 +952,7 @@ fetches on first use; the bundled `lineara` records HT scribes too.
 
 ---
 
-## Data — `aegean data …`
+## Data; `aegean data …`
 
 The fetch-to-cache layer: list what can be downloaded, fetch it (sha256-verified),
 pin versions for a paper, and inspect the cache.
@@ -973,20 +973,20 @@ downloaded on demand, never bundled):
 | `grc-joint` | the joint tagger-parser-lemmatizer model (~518 MB; the `[neural]` extra) | CC BY-SA 4.0 |
 | `grc-lemma-neural` | the GreTa seq2seq lemmatizer (~232 MB; the `[neural]` extra) | CC BY-SA 4.0 |
 | `lsj-index` | prebuilt LSJ lemma→entry index (~15 MB) | CC BY-SA 4.0 (Perseus) |
-| `damos-corpus` | DAMOS Linear B corpus (~5,900 tablets) — `aegean.load('damos')` | CC BY-NC-SA 4.0 |
-| `sigla-corpus` | SigLA Linear A dataset (781 docs) — `aegean.load('sigla')` | CC BY-NC-SA 4.0 |
-| `nt-corpus` | Greek New Testament (Nestle 1904; ~137,800 tokens) — `aegean.load('nt')` | CC0-1.0 |
+| `damos-corpus` | DAMOS Linear B corpus (~5,900 tablets); `aegean.load('damos')` | CC BY-NC-SA 4.0 |
+| `sigla-corpus` | SigLA Linear A dataset (781 docs); `aegean.load('sigla')` | CC BY-NC-SA 4.0 |
+| `nt-corpus` | Greek New Testament (Nestle 1904; ~137,800 tokens); `aegean.load('nt')` | CC0-1.0 |
 | `lineara-images` | 3,368 facsimile/photo files (~116 MB) | academic reference only |
 | `linearb-corpus` | a bring-your-own Linear B export (no default source) | per your source |
-| `workbench-app` | the prebuilt workbench web app (~3 MB) — served by `aegean workbench` | Apache-2.0 |
+| `workbench-app` | the prebuilt workbench web app (~3 MB): served by `aegean workbench` | Apache-2.0 |
 
-`aegean data versions --json` is the reproducibility manifest — every bundled and
+`aegean data versions --json` is the reproducibility manifest: every bundled and
 fetched dataset with its sha256. See [Data & Provenance](Data-and-Provenance) for
 the licensing details and why nothing non-redistributable is bundled.
 
 ---
 
-## SQLite — `aegean db …`
+## SQLite; `aegean db …`
 
 Build a queryable SQLite database from any corpus (documents + tokens + an FTS5
 full-text index) and search it.
@@ -1006,13 +1006,13 @@ aegean db search lineara.db KU-RO --limit 3
 └───────┴─────┴───────┘
 ```
 
-`db build` resolves its corpus like anything else — so `aegean db build
+`db build` resolves its corpus like anything else: so `aegean db build
 tlg0012.tlg001 -o iliad.db` builds a database straight from a Greek work id.
 `--no-fts` skips the full-text index. `aegean export CORPUS -f sqlite -o file.db`
 writes the same database. Load it back in Python with `Corpus.from_sql(path)`, or
 stream it with `aegean.db.stream(path)`.
 
-### `db add` — grow an existing database
+### `db add`: grow an existing database
 
 `db add` upserts documents into a database you already built: a document whose id
 already exists is replaced, new ids are added, and the FTS5 index is refreshed.
@@ -1032,13 +1032,13 @@ corpus.to_sql("aegean.db", append=True)      # or aegean.db.to_sqlite(corpus, "a
 
 ---
 
-## AI — `aegean ai …` (exploratory, key-gated)
+## AI; `aegean ai …` (exploratory, key-gated)
 
-The generative layer. **Every result here is exploratory** — a labeled model
+The generative layer. **Every result here is exploratory**: a labeled model
 hypothesis carrying its grounding evidence, never a citable fact, and never a
 "decipherment." It needs a provider SDK (an extra such as
 `pip install "pyaegean[anthropic]"`) and that provider's API key in your
-environment. Without a key, the command exits `1` with a clear message — it never
+environment. Without a key, the command exits `1` with a clear message: it never
 silently calls out.
 
 ```bash
@@ -1062,15 +1062,15 @@ aegean ai eval --provider anthropic                           # grounding-fideli
 ```
 
 `--corpus NAME` grounds the answer on that corpus's frequent words. `--trace`
-prints the grounding provenance under the answer — the local corpus / lexicon /
-analysis facts the model was given, grouped by source — so you can audit exactly
+prints the grounding provenance under the answer: the local corpus / lexicon /
+analysis facts the model was given, grouped by source: so you can audit exactly
 what it was (and wasn't) told. `extract` always prints JSON, so it pipes straight
 into `jq`.
 
 **Save the output, label and all.** `translate`, `gloss`, `hypotheses`, `ask`, and
 `extract` take `--output/-o`. A `.json` file carries the text plus its provenance
 and grounding evidence; a `.txt` file is the labeled text. The exploratory label
-stays attached on disk — a saved result never loses the "this is a hypothesis, not
+stays attached on disk: a saved result never loses the "this is a hypothesis, not
 a finding" framing:
 
 ```bash
@@ -1085,10 +1085,10 @@ label and grounding intact. The full design and the meaning of "grounded" are on
 
 ---
 
-## MCP server — `aegean-mcp`
+## MCP server; `aegean-mcp`
 
 A separate console script (the `[mcp]` extra) that exposes the toolkit to AI
-agents — Claude Code and other MCP clients — over stdio, so an agent can use
+agents; Claude Code and other MCP clients: over stdio, so an agent can use
 pyaegean without writing Python.
 
 ```bash
@@ -1130,7 +1130,7 @@ aegean cite lineara --site "Zakros" --style bibtex >> paper.bib
 ```
 
 Build one searchable database of all of Homer straight from work ids, then keep
-growing it — no Python anywhere:
+growing it: no Python anywhere:
 
 ```bash
 aegean combine tlg0012.tlg001 tlg0012.tlg002 -o homer.db     # Iliad + Odyssey (see Greek Works and Books for ids)
@@ -1159,7 +1159,7 @@ More worked pipelines are on [Recipes](Recipes).
   data to the cache the first time, with a note on stderr; afterwards it's offline.
   Pre-fetch with `aegean data fetch` before going offline.
 - **`--json` is the contract; the table view is for humans.** Don't parse the
-  rich tables — pass `--json` and use `jq`. `--limit` trims only the human view.
+  rich tables: pass `--json` and use `jq`. `--limit` trims only the human view.
 - **Metre and accuracy are bounded.** Lyric metres beyond the fixed aeolic
   templates are out of scope, and the trainable backends have measured ceilings —
   both documented on [Meters](Meters) and

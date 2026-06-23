@@ -1,7 +1,7 @@
 # Architecture
 
-This page is the developer's tour of pyaegean's **core data model** — the
-script-agnostic value objects every script and analysis is built on — and the
+This page is the developer's tour of pyaegean's **core data model**: the
+script-agnostic value objects every script and analysis is built on: and the
 five things you actually do with a corpus once you have it: serialize it
 (lossless JSON, SQLite), turn it into tables (DataFrames, CSV, Parquet), query
 it, cite it, and hand it to other tools (EpiDoc, the Linear A Research
@@ -14,8 +14,8 @@ the real output. Where a feature has both a Python API and a CLI command, you
 get both.
 
 As of 0.8.2 the CLI is a first-class way in: **every `aegean` corpus argument
-accepts any source** — a registered id, a Greek work id, a path to a saved
-`.json` or `.db` corpus, or `-` for JSON on stdin — and you can **combine**,
+accepts any source**: a registered id, a Greek work id, a path to a saved
+`.json` or `.db` corpus, or `-` for JSON on stdin: and you can **combine**,
 **slice**, and **save** corpora and results without writing a line of Python.
 The universal resolver is [`aegean.read_corpus`](#aegeanread_corpus--one-resolver-for-any-source);
 combining/slicing is [`merge`/`subset`/`combine`](#combining-and-slicing-corpora).
@@ -39,17 +39,17 @@ L1  core                  Corpus · Document · Token · Sign · SignInventory �
                           Numeral · Script(ABC) · Registry · Provenance
 ```
 
-The Greek layer (L5) also hosts the **opt-in** backends — the AGDT treebank
+The Greek layer (L5) also hosts the **opt-in** backends: the AGDT treebank
 (`treebank.py`), LSJ glossing (`lexicon.py`), the dependency parser (`syntax.py`),
 the POS tagger (`tagger.py`), the lemmatizers (`lemmatizer.py` and the neural
 seq2seq backend `neural_lemmatizer.py`), and the neural joint pipeline (`joint.py`,
-with `mst.py` arc decoding and `udfeats.py` FEATS rendering) — which fetch and build
+with `mst.py` arc decoding and `udfeats.py` FEATS rendering): which fetch and build
 their artifacts through the L4 **data/cache** layer (a `greek → data` edge); the
 strict downward-only layering still holds. See [Greek NLP](Greek-NLP) for that
 track.
 
 Why this matters in practice: **`import aegean` is instant and pulls zero
-third-party packages.** pandas, lxml, the provider SDKs, matplotlib — all of
+third-party packages.** pandas, lxml, the provider SDKs, matplotlib: all of
 them are lazy-imported inside the functions that need them, and each lives behind
 an [extra](Installation) you opt into. So the data model below is always
 available, even on a bare Python install.
@@ -61,7 +61,7 @@ available, even on a bare Python install.
 The model is a handful of frozen `@dataclass(slots=True)` value objects. A Linear
 A syllabogram and a Greek letter are both a `Sign`; a `KU-RO` entry and a Greek
 word are both a `Token`. Nothing in `aegean.core.model` knows about any
-particular writing system — per-script behaviour lives in the
+particular writing system: per-script behaviour lives in the
 [script plugins](#scripts-are-plugins).
 
 Everything in the core is importable from the top level:
@@ -130,11 +130,11 @@ for t in d.tokens[:5]:
 
 Two more fields handle the cases real epigraphy throws at you:
 
-- **`annotations`** — a free `dict[str, str]` for per-token facts that don't fit
+- **`annotations`**: a free `dict[str, str]` for per-token facts that don't fit
   the fixed columns. The bundled Greek New Testament carries `lemma`, `morph`,
   `strongs`, `gloss`, `normalized`, `upos`, and `ref` here, and they flow
   straight into the token-level DataFrame and the CSV/Parquet exporters.
-- **`status`** and **`alt`** — see editorial certainty below.
+- **`status`** and **`alt`**: see editorial certainty below.
 
 ### Editorial certainty (`ReadingStatus`) and alternates
 
@@ -156,8 +156,8 @@ and the [EpiDoc writer](#epidoc-tei-xml) emits them back out.
 
 ### `Document`
 
-One inscription/tablet/text. Its physical layout lives in `lines` — a list where
-each line is a list of indices into `tokens` — and convenience properties slice
+One inscription/tablet/text. Its physical layout lives in `lines`: a list where
+each line is a list of indices into `tokens`: and convenience properties slice
 the token stream for you:
 
 ```python
@@ -183,10 +183,10 @@ print("physical lines:", len(d.line_tokens))
 | `len(doc)` | total token count |
 
 In Jupyter, a `Document` (and a `Corpus`, and a `SignInventory`) renders as a
-tidy HTML card — line-by-line tokens, metadata, counts — so exploring a corpus in
+tidy HTML card: line-by-line tokens, metadata, counts: so exploring a corpus in
 a notebook is pleasant out of the box.
 
-### `Corpus` — the hub
+### `Corpus`: the hub
 
 A `Corpus` is a list of documents plus a shared `SignInventory` and
 `Provenance`. You rarely build one by hand; you `load` a bundled one:
@@ -219,7 +219,7 @@ aegean info lineara
 ```
 
 **Filtering** returns a new corpus whose documents match all the metadata fields
-(AND-combined), and — importantly — records a `subset:` note in the provenance so
+(AND-combined), and: importantly: records a `subset:` note in the provenance so
 a later citation states exactly what was used:
 
 ```python
@@ -230,7 +230,7 @@ print(len(c))                          # 1110
 aegean load lineara --site "Haghia Triada" --limit 5
 ```
 
-**Streaming views** never materialize a giant list — handy on a large corpus:
+**Streaming views** never materialize a giant list: handy on a large corpus:
 
 ```python
 c = aegean.load("lineara")
@@ -242,7 +242,7 @@ next(iter(c.iter_words()))             # 'QE-RA₂-U'
 #  only iter_tokens() and iter_words() are true generators)
 ```
 
-A corpus has a cheap, stable **fingerprint** — a content hash over its script,
+A corpus has a cheap, stable **fingerprint**: a content hash over its script,
 document ids, and token text (plus any `subset:` note). It's one pass over the
 tokens with no model build, which makes it the cache key for the opt-in
 [analysis cache](Analysis):
@@ -253,7 +253,7 @@ c.fingerprint()[:16]                   # '288e80c493eb478b'
 c.cache_key() == c.fingerprint()       # True (cache_key is an alias)
 ```
 
-### `aegean.read_corpus` — one resolver for any source
+### `aegean.read_corpus`: one resolver for any source
 
 `aegean.load(id)` takes a registered id. `aegean.read_corpus(spec)` is the
 generalization: it figures out what `spec` *is* and loads it. It's the same
@@ -262,7 +262,7 @@ that works on the command line works here, and vice versa. The precedence is:
 
 1. `"-"` reads a JSON corpus from **stdin**; an inline string starting with `{`
    is parsed directly (the output of `Corpus.to_json`).
-2. an exact **registered id** (`"lineara"`, `"damos"`, `"nt"`, …) — a registered
+2. an exact **registered id** (`"lineara"`, `"damos"`, `"nt"`, …): a registered
    id always wins over a same-named file.
 3. a **Greek work id** like `"tlg0012.tlg001"` → fetched via
    `aegean.greek.load_work` (network on first use, then cached).
@@ -280,7 +280,7 @@ aegean.read_corpus("homer.db")         # a SQLite corpus on disk
 # aegean.read_corpus("tlg0012.tlg001") # the Iliad, fetched then cached
 ```
 
-The practical payoff is on the CLI — every command's corpus argument is a
+The practical payoff is on the CLI: every command's corpus argument is a
 `read_corpus` spec, so the Greek works, your saved subsets, and stdin pipes are
 all in scope with no Python:
 
@@ -295,7 +295,7 @@ python -c "import aegean; print(aegean.load('lineara').filter(site='Zakros').to_
 ### Combining and slicing corpora
 
 Two corpora become one with `merge`; pick out documents by id with `subset`.
-Both keep the provenance honest — the result cites every source (and names the
+Both keep the provenance honest: the result cites every source (and names the
 slice).
 
 ```python
@@ -317,7 +317,7 @@ print([d.id for d in s])               # ['A1', 'B1']
 
 | `dedupe` | Behaviour on a colliding id |
 |---|---|
-| `"error"` (default) | raise, listing the collisions — the safe default |
+| `"error"` (default) | raise, listing the collisions: the safe default |
 | `"first"` / `"last"` | keep that occurrence, drop the other |
 | `"suffix"` | rename later collisions `id#2`, `id#3`, … |
 
@@ -333,9 +333,9 @@ When the inputs share a `script_id` the merged corpus keeps it and the first
 input's sign inventory; mixed scripts give `script_id="mixed"` and no inventory.
 
 A `Corpus` is **self-consistent on document ids**: a corpus can't hold two
-documents with the same id, so `Corpus.__init__` collapses duplicates — keeping
+documents with the same id, so `Corpus.__init__` collapses duplicates: keeping
 the last (which is what `.get()` already returns) and emitting a warning rather
-than dropping silently — and after that `len()`, iteration, `.documents`, the id
+than dropping silently: and after that `len()`, iteration, `.documents`, the id
 lookup, and the fingerprint all agree. (`merge`'s `dedupe` modes above are the
 *explicit* control across inputs; the collapse is the safety net for a single
 list that happens to repeat an id.)
@@ -360,17 +360,17 @@ aegean combine ht.json zakros.json -o crete.json
 
 ## Building your own corpus
 
-You don't have to use a bundled corpus — your own inscriptions get the whole API
+You don't have to use a bundled corpus: your own inscriptions get the whole API
 (filter, query, DataFrames, citation, export) the moment you wrap them in a
 `Corpus`.
 
-### `Corpus.from_records` — from plain dicts
+### `Corpus.from_records`: from plain dicts
 
 Each record needs an `id` and its text as one of three keys, in order of
 precedence: `lines` (a list of physical lines, each a list of tokens), `words`
 (a flat token list = one line), or `text` (a whitespace-tokenized string = one
 line). A token is a string, or a dict `{"text": …}` with optional `kind`,
-`status`, and `alt`. When `kind` is omitted it's inferred — numerals by
+`status`, and `alt`. When `kind` is omitted it's inferred: numerals by
 parseability, everything else a word; hyphenated tokens get their `signs` split
 automatically.
 
@@ -410,7 +410,7 @@ There are two JSON exports, and the difference matters.
 | `to_dict()` | **lossy** summary (per-doc words + metadata) | quick interop, a glance at the data |
 | `to_json()` / `from_json()` | **lossless** | archiving, moving a corpus between machines, reproducibility |
 
-### `to_dict` — the compact summary
+### `to_dict`: the compact summary
 
 ```python
 import aegean, json
@@ -422,10 +422,10 @@ print(list(d["documents"][0].keys()))
 ```
 
 The `_meta` block stamps the tool name, schema version, script id, document
-count, and the provenance source/license/citation onto the export — so even the
+count, and the provenance source/license/citation onto the export: so even the
 lossy form carries its attribution.
 
-### `to_json` / `from_json` — lossless
+### `to_json` / `from_json`: lossless
 
 `to_json` serializes *everything*: every token (with its kind, signs, glyphs,
 line/position, and any non-default status/alt/annotations), the physical lines,
@@ -515,7 +515,7 @@ aegean export lineara -f parquet -o tok.parquet --level token
 Parquet additionally needs a parquet engine; if it's missing you get a clear
 message pointing at `pip install "pyaegean[parquet]"`.
 
-The `SignInventory` has its own `to_dataframe()` too — one row per sign with
+The `SignInventory` has its own `to_dataframe()` too: one row per sign with
 `label`, `glyph`, `codepoint`, `phonetic`, and each sign's `attrs` spread into
 columns.
 
@@ -524,7 +524,7 @@ columns.
 ## The query engine
 
 `filter()` does exact metadata matching; the **query engine** does everything
-else — text/prefix/suffix/sign-pattern/co-occurrence predicates with AND / OR /
+else: text/prefix/suffix/sign-pattern/co-occurrence predicates with AND / OR /
 NOT, returning either inscriptions or `(word, count)` pairs. It's a faithful port
 of the Linear A Research Workbench's query engine, so results match the browser
 tool.
@@ -598,12 +598,12 @@ print(res.description)
 ```
 
 A `QueryResults` carries the corpus's provenance and a one-line filter summary,
-so it cites the **exact result set** — `res.cite("plain" | "bibtex" | "apa")`.
+so it cites the **exact result set**; `res.cite("plain" | "bibtex" | "apa")`.
 
 ### Saving a query as a reusable corpus
 
 `QueryResults.to_corpus(source)` turns an `output="inscriptions"` result back
-into a `Corpus` — the matched inscriptions, carrying `source`'s sign inventory
+into a `Corpus`: the matched inscriptions, carrying `source`'s sign inventory
 and script id, with a `subset:` provenance note that names the query. From there
 it's an ordinary corpus: serialize it, query it again, hand it to any tool.
 
@@ -619,10 +619,10 @@ print(len(sub))                        # 55
 sub.to_json("ku_at_ht.json")           # now a reusable corpus on disk
 ```
 
-(A `words`-only result has no inscriptions, so it yields an empty corpus — query
+(A `words`-only result has no inscriptions, so it yields an empty corpus: query
 with `output="inscriptions"` if you want to save the slice.)
 
-From the shell, `aegean query ... -o out.json|.db` does the same — it writes the
+From the shell, `aegean query ... -o out.json|.db` does the same: it writes the
 matched inscriptions as a corpus (inscriptions output only):
 
 ```bash
@@ -658,14 +658,14 @@ Godart, L. & Olivier, J.-P. (1976–1985). … [query: Site is: Haghia Triada ·
 ```
 
 (There's also a simpler `aegean search CORPUS "KU-*-RO"` for one-off wildcard
-sign-pattern lookups, where `*` matches any one sign — see
+sign-pattern lookups, where `*` matches any one sign: see
 [Analysis](Analysis).)
 
 ---
 
 ## SQLite persistence (`aegean.db`)
 
-For a queryable, on-disk corpus, write it to SQLite — stdlib `sqlite3` only, no
+For a queryable, on-disk corpus, write it to SQLite: stdlib `sqlite3` only, no
 extra dependency. Documents and tokens become normalized rows (so SQL and
 full-text search work over them); the nested structure (signs, alternate
 readings, annotations, line groupings, image refs, notes) is kept in JSON
@@ -680,7 +680,7 @@ c.to_sql("lineara.db")                 # FTS5 text index by default
 c2 = aegean.Corpus.from_sql("lineara.db")
 print(c.fingerprint() == c2.fingerprint())   # True
 
-# full-text search (matches a literal token/phrase — hyphens are fine)
+# full-text search (matches a literal token/phrase: hyphens are fine)
 db.search("lineara.db", "KU-RO", limit=3)
 # [('HT9a', 25, 'KU-RO'), ('HT9b', 20, 'KU-RO'), ('HT11a', 7, 'KU-RO')]
 
@@ -717,7 +717,7 @@ sqlite -o lineara.db`.
 
 ### Appending to an existing database
 
-`to_sql(..., append=True)` (and `db.to_sqlite(..., append=True)`) **upserts**
+`to_sql(..., append=True)` (and `db.to_sqlite(..., append=True)`) **upserts)
 documents into a database that already exists: a document whose id is already
 present is replaced, new ids are added, and the FTS index is refreshed so search
 sees the change. It's how you grow a database incrementally without rebuilding.
@@ -757,7 +757,7 @@ aegean db add    tlg0012.tlg002 -o homer.db   # add the Odyssey, in place
 `aegean.io` is the corpus model's two-way bridge to outside formats. The
 **import** side builds a `Corpus` from your own plain material —
 `from_text` / `from_text_file` / `from_text_dir` / `from_csv` (a string, a
-`.txt` file, a folder of text files, or a CSV) — so you get the full
+`.txt` file, a folder of text files, or a CSV): so you get the full
 filter/query/analyse/export API without writing `Corpus.from_records` by hand.
 The **export** side turns a `Corpus` back into interchange formats other tools
 speak. See [Your own corpus](Data-and-Provenance#your-own-corpus) for the import
@@ -821,7 +821,7 @@ undetermined for the undeciphered scripts, `grc` Greek, `gmy` Mycenaean Greek):
 
 The output validates against the EpiDoc RelaxNG schema and round-trips through the
 EpiDoc *reader* (which lives in `aegean.scripts.linearb.parse_epidoc` and needs
-the `[epidoc]` extra / lxml) for the content EpiDoc preserves — id, find-place,
+the `[epidoc]` extra / lxml) for the content EpiDoc preserves: id, find-place,
 and the token/line stream. The reader re-derives token kinds from the text, so a
 written corpus reloads with the same words, numerals, logograms, separators, and
 lines.
@@ -830,7 +830,7 @@ lines.
 
 The corpus model round-trips with the [Linear A Research
 Workbench](https://linearaworkbench.xyz/) (the browser UI) in both directions,
-over plain JSON — neither tool needs the other installed.
+over plain JSON: neither tool needs the other installed.
 
 ```python
 import aegean
@@ -855,10 +855,10 @@ Point the app's `?corpus=<url>` (or its *Data Export → Bring your own corpus*
 picker) at a `to_workbench` file and every analysis module runs against your
 data. `from_workbench_export` accepts the schema-v1 full-corpus export object
 (records under `"inscriptions"`, provenance under `"_meta"`, per-record
-`"derived"` analyses — ignored) or a plain array of records; image *files* are
+`"derived"` analyses: ignored) or a plain array of records; image *files* are
 never embedded, only references. The `aegean workbench` CLI command fetches the
 app's static build to your cache and serves it locally so you can run the whole
-UI offline — see the [CLI](CLI) page.
+UI offline: see the [CLI](CLI) page.
 
 ---
 
@@ -866,7 +866,7 @@ UI offline — see the [CLI](CLI) page.
 
 The corpus exporters above turn a *corpus* into a file. 0.8.2 adds the same
 `--output/-o` convenience to the **analysis and AI commands**, so a result —
-not just the data behind it — lands on disk. The format is chosen by the file
+not just the data behind it: lands on disk. The format is chosen by the file
 extension, all on the stdlib (no pandas needed): `.json` (structured), `.csv`
 (tabular), or `.txt` (plain text). Which extensions a command accepts depends on
 the shape of its result.
@@ -888,8 +888,8 @@ SA-RA₂,20
 KI-RO,16
 ```
 
-For the AI commands, `.json` keeps the **whole** result — the generated text,
-its provenance, and the local grounding that fed the model — while `.txt` writes
+For the AI commands, `.json` keeps the **whole** result: the generated text,
+its provenance, and the local grounding that fed the model: while `.txt` writes
 the labeled text. The exploratory label travels onto disk either way, so a saved
 reading can never be mistaken for ground truth:
 
@@ -898,7 +898,7 @@ aegean ai translate "ἐν ἀρχῇ" -o reading.json   # text + provenance + g
 aegean ai gloss     "ἐν ἀρχῇ" -o gloss.txt       # labeled text
 ```
 
-### `ExploratoryResult` — the serialized AI result
+### `ExploratoryResult`: the serialized AI result
 
 Under the hood every AI capability returns an `ExploratoryResult` (in
 `aegean.ai`): the generated `text`, the `provider` / `model` / `prompt_version`
@@ -909,7 +909,7 @@ move it to and from disk:
 
 | Method | Does |
 |---|---|
-| `to_dict()` | a stable, JSON-ready dict — keeps `text`, `grounding`, `exploratory`, and any `data`, plus a `_meta` stamp |
+| `to_dict()` | a stable, JSON-ready dict: keeps `text`, `grounding`, `exploratory`, and any `data`, plus a `_meta` stamp |
 | `to_json(path=None)` | the dict as a JSON string, or written to `path` |
 | `from_dict(data)` *(classmethod)* | reconstruct an `ExploratoryResult` from `to_dict` output |
 
@@ -926,7 +926,7 @@ sorted(d.keys())
 # ['_meta', 'data', 'exploratory', 'grounding', 'kind', 'model', 'prompt_version', 'provider', 'text']
 d["_meta"]
 # {'tool': 'pyaegean', 'type': 'ExploratoryResult', 'schemaVersion': 1}
-d["exploratory"]                       # True — the caveat is part of the data
+d["exploratory"]                       # True: the caveat is part of the data
 
 r2 = ExploratoryResult.from_dict(d)    # round-trips
 r2.text == r.text                      # True
@@ -934,7 +934,7 @@ r2.grounding[0].source                 # 'lexicon'
 ```
 
 `labeled()` returns the text with its exploratory caveat prefixed (use it when
-surfacing to a user), and `trace()` renders the grounding provenance — both are
+surfacing to a user), and `trace()` renders the grounding provenance: both are
 methods, not fields. The point of the round-trip is that the `exploratory` flag
 and the grounding **persist**: read a saved AI output back and it still knows it
 was generative and still names the local facts that grounded it.
@@ -943,19 +943,19 @@ was generative and still names the local facts that grounded it.
 
 ## Provenance and citation
 
-Every bundled corpus carries a `Provenance` — source, license, citation, URL —
+Every bundled corpus carries a `Provenance`: source, license, citation, URL —
 that travels with it and is stamped into exports. This is the structural backbone
 of pyaegean's "single source of truth" promise: an analysis can always say where
 its data came from.
 
-`Corpus.cite(style)` cites the corpus, or — after a `filter` — the exact subset,
+`Corpus.cite(style)` cites the corpus, or: after a `filter`: the exact subset,
 since `filter` records a `subset:` note that all three styles include:
 
 ```python
 import aegean
 c = aegean.load("lineara")
 print(c.cite("plain"))
-# Godart, L. & Olivier, J.-P. (1976–1985). Recueil des inscriptions en linéaire A. — https://github.com/mwenge/lineara.xyz
+# Godart, L. & Olivier, J.-P. (1976–1985). Recueil des inscriptions en linéaire A.: https://github.com/mwenge/lineara.xyz
 
 print(c.cite("bibtex"))
 # @misc{lineara-corpus,
@@ -1060,10 +1060,10 @@ Aegean accounting:
 | Script | Total | Grand total | Deficit |
 |---|---|---|---|
 | Linear A | `KU-RO` | `PO-TO-KU-RO` | `KI-RO`, `KU-RO₂` |
-| Linear B | `TO-SO`, `TO-SA` | — | `O-PE-RO`, `O-PE-RO-SI` |
+| Linear B | `TO-SO`, `TO-SA` |; | `O-PE-RO`, `O-PE-RO-SI` |
 
 The reconciliation (`check_balances`, and `analysis.balance_check` /
-`aegean balance`) is an **exploratory** reading — section boundaries are
+`aegean balance`) is an **exploratory** reading: section boundaries are
 heuristic and the metrology is scholarly-contested. It's labeled as such wherever
 it surfaces. See [Analysis](Analysis) for the full accounting walkthrough.
 
@@ -1075,7 +1075,7 @@ it surfaces. See [Analysis](Analysis) for the full accounting walkthrough.
   the provider SDKs are lazy-imported inside functions; collocation stats are
   pure stdlib. So `import aegean` is instant and loads nothing heavy, and the
   whole data model above works on a bare install.
-- **No large/binary assets are bundled** — that's what the
+- **No large/binary assets are bundled**: that's what the
   [download-to-cache](Data-and-Provenance) layer is for. CI's
   `scripts/check_footprint.py` enforces import-clean, import-fast, and a
   code+JSON-only wheel.
@@ -1091,7 +1091,7 @@ it surfaces. See [Analysis](Analysis) for the full accounting walkthrough.
 
 - `to_dict` is deliberately **lossy** (words + metadata only); for anything you
   need to reconstruct, use `to_json`/`from_json` or the SQLite round-trip.
-- EpiDoc export is lossless only for **what EpiDoc preserves** — the id,
+- EpiDoc export is lossless only for **what EpiDoc preserves**: the id,
   find-place, token/line stream, and editorial certainty. The *reader* re-derives
   token kinds from text and needs lxml (the `[epidoc]` extra).
 - The query engine's word predicates operate on **multi-sign words** (tokens
