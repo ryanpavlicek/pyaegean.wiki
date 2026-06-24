@@ -121,6 +121,9 @@ wheel. Each URL and sha256 is pinned in the code; an env override
 | `lineara-images` | 3,368 facsimile/photo files (archive) | ~116 MB tar.gz, ~119 MB unpacked | © École Française d'Athènes + other rightsholders: academic reference only | Fetched from the `ryanpavlicek/linearaworkbench` release; never re-hosted |
 | `agdt-derived` | Prebuilt AGDT lexicon + tagger/lemmatizer/parser models | ~15 MB | CC BY-SA 3.0 (derived from Perseus AGDT) | Project-hosted derivative of the AGDT |
 | `lsj-index` | Prebuilt LSJ lemma→entry index | ~15 MB | CC BY-SA 4.0 (Perseus Digital Library) | Project-hosted derivative of the Perseus LSJ |
+| `middle-liddell-index` | Prebuilt Middle Liddell lemma→entry index | ~2.3 MB | public domain (1889); Perseus / Scaife digitization | Project-hosted; `use_lexicon("middle-liddell")` |
+| `cunliffe-index` | Prebuilt Cunliffe (Homeric) lemma→entry index | ~1.3 MB | public domain (1924); Scaife data MIT | Project-hosted; `use_lexicon("cunliffe")` |
+| `abbott-smith-index` | Prebuilt Abbott-Smith (NT) lemma→entry index | ~130 KB | public domain (1922) | Project-hosted; `use_lexicon("abbott-smith")` |
 | `grc-lemma-neural` | GreTa seq2seq lemmatizer (int8 ONNX + tokenizer + gold lookup) | ~232 MB tar.gz | CC BY-SA 4.0: derived from AGDT (3.0) + Pedalion (4.0) + Gorman (4.0) | `[neural]` extra; fine-tuned from bowphs/GreTa (Apache-2.0 base) |
 | `grc-joint` | Joint tagger-parser-lemmatizer (fp32 ONNX + tokenizer + label maps + lemma scripts/lookup) | ~518 MB tar.gz | CC BY-SA 4.0: derived from AGDT (3.0) + Gorman (4.0) + Pedalion (4.0) | `[neural]` extra; GreBerta-based (Apache-2.0 base), eval folds excluded |
 | `sigla-corpus` | SigLA-derived Linear A dataset v2: 781 docs, SigLA's word division (1,376 words) + commodity ideograms | ~1.2 MB JSON | CC BY-NC-SA 4.0 (SigLA: Salgarella & Castellan) | Decoded from the SigLA web-app payload; drawings stay at sigla.phis.me |
@@ -196,6 +199,26 @@ re-hosted, the derived index is published under the same ShareAlike terms (clear
 labeled), and both are fetched to the cache: never bundled in the Apache-2.0
 wheel. Attribute Perseus per the statement in `NOTICE`. Network is needed only on
 the first call. See [Greek NLP → Lexicon (LSJ)](Greek-NLP#lexicon-lsj-glossing-opt-in).
+
+#### More dictionaries (the lexicon registry)
+
+Beyond LSJ and the bundled Dodson, `greek.use_lexicon(id)` activates three more
+dictionaries. Each fetches a small prebuilt lemma→entry index (the `middle-liddell-index` /
+`cunliffe-index` / `abbott-smith-index` assets above) to the cache on first use; if that is
+unreachable it builds the index from the upstream source instead. Never bundled:
+
+- **Middle Liddell** (*An Intermediate Greek-English Lexicon*) and **Cunliffe** (*A Lexicon
+  of the Homeric Dialect*) are built from the structured JSONL in
+  `scaife-viewer/atlas-data-prep` (pinned to a commit; the repository is MIT-licensed). The
+  underlying lexica are public domain (1889 / 1924), digitized by Perseus and the Scaife
+  Viewer; attribute both.
+- **Abbott-Smith** (*A Manual Greek Lexicon of the New Testament*, 1922) is built from the TEI
+  in `translatable-exegetical-tools/Abbott-Smith` (pinned to a commit); text and markup are
+  public domain.
+
+Dictionaries that are not openly redistributable (Autenrieth, Slater, Montanari, DGE, Bailly)
+are not hosted; `greek.lexicon_link(word)` builds a Logeion deep-link to them instead. None of
+these is bundled in the Apache-2.0 wheel. See [Greek NLP → the lexicon registry](Greek-NLP#more-dictionaries-the-lexicon-registry).
 
 #### The Greek neural lemmatizer model (`grc-lemma-neural`, `use_neural_lemmatizer`, `[neural]`)
 
@@ -474,7 +497,7 @@ returns a reproducibility manifest with three keys: `package`, `bundled`,
 from aegean import data
 v = data.versions()
 
-v["package"]                                  # '0.8.7'  (your installed version)
+v["package"]                                  # '0.8.8'  (your installed version)
 v["bundled"]["lineara/inscriptions.json"]     # {'sha256': '4705b2b2…', 'bytes': 720766}
 v["fetched"]["nt-corpus"]
 # {'url': 'https://github.com/ryanpavlicek/pyaegean/releases/download/nt-corpus-v1/nt-corpus.json',
@@ -526,7 +549,7 @@ corpus.provenance.license
 corpus.provenance.cite()
 # 'Godart, L. & Olivier, J.-P. (1976–1985). Recueil des inscriptions en linéaire A. — https://github.com/mwenge/lineara.xyz'
 corpus.provenance.data_version
-# '0.8.7'
+# '0.8.8'
 
 corpus.to_dict()["_meta"]
 # tool, schemaVersion, scriptId, documentCount, source, license, citation
