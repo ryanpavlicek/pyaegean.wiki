@@ -296,7 +296,7 @@ print(r.trace())       # every corpus/analysis fact the answer rested on, by sou
 
 ```bash
 aegean ai ask "What is KU-RO?" --corpus lineara --trace
-aegean ai providers             # anthropic · gemini · grok · openai
+aegean ai providers             # anthropic · gemini · grok · openai · openrouter
 aegean ai eval                  # grounding-fidelity scores for your provider
 ```
 
@@ -746,7 +746,7 @@ aegean data fetch damos           # pre-fetch a dataset (idempotent when cached)
 ```python
 import aegean
 print(aegean.__version__, aegean.registered_scripts())
-# 0.8.8 ['cypriot', 'cyprominoan', 'greek', 'lineara', 'linearb']
+# 0.8.9 ['cypriot', 'cyprominoan', 'greek', 'lineara', 'linearb']
 ```
 
 Paste `aegean --version` and the relevant lines of `aegean data versions` into
