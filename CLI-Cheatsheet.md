@@ -8,7 +8,7 @@ If you've never used a terminal, start with [Getting Started](Getting-Started).
 ```bash
 pip install "pyaegean[cli]"     # adds typer + rich; the core library stays zero-dependency
 aegean --help                   # the command map
-aegean --version                # pyaegean 0.9.0
+aegean --version                # pyaegean 0.10.0
 ```
 
 If you only ran `pip install pyaegean`, the library works but the `aegean` command
@@ -424,7 +424,7 @@ stderr); after that it's offline.
 | `--lemmatizer` | the edit-tree lemmatizer | trains from the AGDT |
 | `--parser` | the pure-Python arc-eager dependency parser | trains from the AGDT |
 | `--neural-lemmatizer` | the GreTa seq2seq lemmatizer (`[neural]`) | ~232 MB model |
-| `--neural` | the **joint neural pipeline**: best tagger/parser/lemmatizer (`[neural]`) | ~518 MB model |
+| `--neural` | the **joint neural pipeline**: best tagger/parser/lemmatizer (`[neural]`) | ~173 MB model |
 
 ```bash
 # heavy — fetches on first use, then offline:
@@ -646,7 +646,7 @@ The fetchable datasets (`aegean data list`):
 | name | what | license |
 |---|---|---|
 | `agdt-derived` | prebuilt AGDT lexicon + tagger/lemmatizer/parser models | CC BY-SA 3.0 (Perseus AGDT) |
-| `grc-joint` | joint tagger-parser-lemmatizer, ~518 MB (the `[neural]` extra) | CC BY-SA 4.0 |
+| `grc-joint` | joint tagger-parser-lemmatizer, ~173 MB (the `[neural]` extra) | CC BY-SA 4.0 |
 | `grc-lemma-neural` | GreTa seq2seq lemmatizer, ~232 MB (the `[neural]` extra) | CC BY-SA 4.0 |
 | `lsj-index` | prebuilt LSJ lemma→entry index (~15 MB) | CC BY-SA 4.0 (Perseus) |
 | `damos-corpus` | DAMOS Linear B corpus, ~5,900 tablets: `load('damos')` | CC BY-NC-SA 4.0 |

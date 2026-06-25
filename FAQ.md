@@ -68,7 +68,7 @@ to uninstall first). A few tips:
   python -c "import aegean; print(aegean.__version__)"
   ```
 
-- **Pin a specific version** if you need reproducibility: `pip install pyaegean==0.9.0`.
+- **Pin a specific version** if you need reproducibility: `pip install pyaegean==0.10.0`.
 - **Cached datasets survive an upgrade.** Updating the package never re-downloads the
   corpora or models you've already fetched: they live in a separate cache (see
   [Where are downloaded/fetched files stored?](#where-are-downloadedfetched-files-stored)),
@@ -457,8 +457,9 @@ Perseus TEI), and `greek.use_treebank()` / `use_tagger()` / `use_lemmatizer()` /
 `use_parser()` one shared ~15 MB AGDT-derived bundle (no 75 MB download or local
 training): falling back to building from source if an asset is unreachable. The
 `[neural]` models are larger: `greek.use_neural_lemmatizer()` (~232 MB) and
-`greek.use_neural_pipeline()` (~518 MB). Everything else, including the rule-based
-pipeline, works fully offline.
+`greek.use_neural_pipeline()` (~173 MB; quantized and lossless, needs
+`onnxruntime>=1.23`). Everything else, including the rule-based pipeline, works
+fully offline.
 
 ### Do I need an API key?
 
