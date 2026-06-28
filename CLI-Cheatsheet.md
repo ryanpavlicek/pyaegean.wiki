@@ -8,7 +8,7 @@ If you've never used a terminal, start with [Getting Started](Getting-Started).
 ```bash
 pip install "pyaegean[cli]"     # adds typer + rich; the core library stays zero-dependency
 aegean --help                   # the command map
-aegean --version                # pyaegean 0.10.0
+aegean --version                # pyaegean 0.11.0
 ```
 
 If you only ran `pip install pyaegean`, the library works but the `aegean` command
@@ -35,7 +35,7 @@ in Python resolves any of those forms: `aegean.read_corpus("iliad.json")`.
 | Group | Commands |
 |---|---|
 | **(top level)** | `repl` `info` `load` `show` `search` `query` `stats` `dispersion` `keyness` `cache` `balance` `cite` `export` `combine` `import` `geo` `sign` `bridge` `plot` `workbench` |
-| **`greek`** | `normalize` `betacode` `strip` `tokenize` `syllabify` `accent` `quantities` `scan` `ipa` `tag` `lemmatize` `morph` `inflect` `parse` `gloss` `gloss-nt` `usage` `lexica` `lexicon-link` `rarity` `pipeline` `work` `works` `catalog` `nt-books` `eval` |
+| **`greek`** | `normalize` `betacode` `strip` `tokenize` `syllabify` `accent` `accentuate` `sandhi` `quantities` `scan` `ipa` `tag` `lemmatize` `morph` `inflect` `parse` `gloss` `gloss-nt` `usage` `lexica` `lexicon-link` `rarity` `pipeline` `work` `works` `catalog` `nt-books` `eval` |
 | **`analyze`** | `distance` `align` `compare` `nearest` `assoc` `cooccur` `clusters` `structure` `hands` |
 | **`data`** | `list` `fetch` `versions` `cache` |
 | **`db`** | `build` `add` `search` |
@@ -299,6 +299,8 @@ on [Greek NLP](Greek-NLP).
 | `tokenize` | Words + punctuation (or `--sentences`) | `--sentences --json` | `aegean greek tokenize "ἐν ἀρχῇ ἦν ὁ λόγος."` |
 | `syllabify` | Split word(s) into syllables | `--json` | `aegean greek syllabify εἰσφέρω` |
 | `accent` | Accent type, position, classification | `--json` | `aegean greek accent λόγος` |
+| `accentuate` | **Predict** the accent from the accentuation laws (dichrona flagged) | `--recessive/--persistent --lemma --json` | `aegean greek accentuate λυε --recessive` |
+| `sandhi` | Expand crasis / elision / movable-ν to the underlying word(s) | `--json` | `aegean greek sandhi κἀγώ` |
 | `quantities` | Per-syllable metrical quantity | `--json` | `aegean greek quantities πατρός` |
 | `scan` | Metrical scansion against a fixed template | `--meter --json` | `aegean greek scan "…" --meter hexameter` |
 | `ipa` | Reconstructed IPA pronunciation | `--period` | `aegean greek ipa "λόγος" --period koine` |
@@ -328,6 +330,8 @@ aegean greek betacode "mh=nin a)/eide qea/"      # μῆνιν ἄειδε θε�
 aegean greek betacode "μῆνιν" --reverse          # mh=nin
 aegean greek strip "μῆνιν"                        # μηνιν
 aegean greek syllabify εἰσφέρω                    # εἰσφέρω → εἰσ-φέ-ρω
+aegean greek accentuate λυε --recessive          # predicted accent (recessive verb): λύε
+aegean greek sandhi κἀγώ                           # crasis expanded: καί ἐγώ
 aegean greek quantities πατρός                    # πατρός → πα:common | τρός:heavy
 aegean greek ipa "λόγος" --period koine          # loɣos
 
