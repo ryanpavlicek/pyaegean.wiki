@@ -146,8 +146,8 @@ conventions for damaged, restored, and lost text.
 |---|---|---|---|
 | `CERTAIN` | `"certain"` | (plain text) | securely read |
 | `UNCLEAR` | `"unclear"` | `<unclear>` | underdot |
-| `RESTORED` | `"restored"` | `<supplied>` | `[ ]` |
-| `LOST` | `"lost"` | `<gap>` / `<supplied reason="lost">` | `[---]` |
+| `RESTORED` | `"restored"` | `<supplied reason="lost">` | `[ ]` |
+| `LOST` | `"lost"` | `<supplied reason="undefined">` (also reads `<gap>`) | `[---]` |
 
 A token's `alt` tuple holds alternate readings (EpiDoc `<app>`/`<rdg>`); `text`
 is the lemma. The bundled corpora are normalized transcriptions (almost entirely
@@ -525,7 +525,8 @@ columns.
 
 `filter()` does exact metadata matching; the **query engine** does everything
 else: text/prefix/suffix/sign-pattern/co-occurrence predicates with AND / OR /
-NOT, returning either inscriptions or `(word, count)` pairs. It's a faithful port
+NOT, returning either inscriptions or `(word, count)` pairs (the count is
+document frequency: distinct inscriptions, not tokens). It's a faithful port
 of the Linear A Research Workbench's query engine, so results match the browser
 tool.
 
@@ -574,7 +575,11 @@ print(len(res.inscriptions))           # 55
 print(res.description)                 # Site is: Haghia Triada · Word starts with: KU
 ```
 
-Switch `output="words"` to get ranked `(word, count)` pairs instead:
+Switch `output="words"` to get ranked `(word, count)` pairs instead. Here
+`count` is the word's **document frequency** (how many distinct inscriptions it
+occurs in), not how many times it is written, so `('KU-RO', 34)` means KU-RO
+appears in 34 separate documents. For token counts (every occurrence) use
+`corpus.word_frequencies()` instead.
 
 ```python
 res = c.query([FilterRow("word-prefix", "KU")], output="words")
@@ -680,9 +685,10 @@ c.to_sql("lineara.db")                 # FTS5 text index by default
 c2 = aegean.Corpus.from_sql("lineara.db")
 print(c.fingerprint() == c2.fingerprint())   # True
 
-# full-text search (matches a literal token/phrase — hyphens are fine)
+# search a whole token literally (KU-RO matches the token KU-RO, never PO-TO-KU-RO)
 db.search("lineara.db", "KU-RO", limit=3)
 # [('HT9a', 25, 'KU-RO'), ('HT9b', 20, 'KU-RO'), ('HT11a', 7, 'KU-RO')]
+db.search("lineara.db", "KU-RO", mode="substring")   # opt in to within-token matches (PO-TO-KU-RO, …)
 
 # stream documents one at a time for a huge DB, without loading the whole corpus
 for doc in db.stream("lineara.db"):
@@ -690,8 +696,10 @@ for doc in db.stream("lineara.db"):
 ```
 
 The schema is two main tables (`documents`, `tokens`) with indices on
-`tokens(doc_id)` and `tokens(text)`, plus a `tokens_fts` FTS5 virtual table when
-the local SQLite build supports it (search falls back to `LIKE` if it doesn't).
+`tokens(doc_id)` and `tokens(text)`, plus a `tokens_fts` FTS5 virtual table (with the
+hyphen kept as a token character) when the local SQLite build supports it; token search
+confirms an exact match on top of the index, and uses the `tokens(text)` index directly
+when FTS is unavailable.
 
 From the shell, `aegean db` is its own subcommand group:
 

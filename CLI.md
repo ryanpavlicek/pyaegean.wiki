@@ -56,7 +56,7 @@ aegean greek scan --help
 ## The command map
 
 ```bash
-aegean --version          # pyaegean 0.13.0
+aegean --version          # pyaegean 0.14.0
 ```
 
 | Group | What's in it |
@@ -219,7 +219,10 @@ aegean search lineara "KU-*-RO"
 
 Build a query from repeated `--where field=value` rows. Rows AND together by
 default; prefix the field with `or:` to OR a row, or `!` to negate it.
-`--output-kind` is `inscriptions` (default) or `words`.
+`--output-kind` is `inscriptions` (default) or `words`. With `words` each
+`(word, count)` is the word's **document frequency** (distinct inscriptions it
+occurs in), not its token count, so it differs from the token-frequency counts
+that `search` and `stats` report.
 
 ```bash
 aegean query lineara --where "site-is=Haghia Triada" --where "or:id-contains=ZA" \
@@ -1165,6 +1168,13 @@ aegean db search lineara.db KU-RO --limit 3
 │ HT9b  │ 20  │ KU-RO │
 │ HT11a │ 7   │ KU-RO │
 └───────┴─────┴───────┘
+```
+
+`db search` matches a whole token by default: `KU-RO` matches only `KU-RO`, never
+`PO-TO-KU-RO`. Pass `--substring` to match within tokens instead:
+
+```bash
+aegean db search lineara.db KU-RO --substring   # also matches PO-TO-KU-RO, etc.
 ```
 
 `db build` resolves its corpus like anything else — so `aegean db build
