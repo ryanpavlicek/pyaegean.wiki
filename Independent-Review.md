@@ -11,7 +11,8 @@ python scripts/reproduce_review.py
 
 It runs on CPython 3.10 through 3.14 with the standard library and the checked-out
 zero-dependency package source. The command verifies the SHA-256 of every record in
-the canonical review manifest, runs the project-authored offline benchmark fixture
+the canonical review manifest using its declared byte-exact or canonical-LF mode,
+runs the project-authored offline benchmark fixture
 and one ordinary baseline-pipeline sentence, and compares the exact result with the
 reviewed expectation. When Git is available, it also identifies the commit and
 rejects a dirty checkout by default.
