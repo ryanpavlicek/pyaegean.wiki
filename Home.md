@@ -97,7 +97,6 @@ The changelog records what has shipped. Current work is focused on:
 
 - completing empirical source/task calibration and cross-domain development gates on the
   model-independent Greek foundations, using the shipped explicit annotation and domain profiles;
-- capturing and independently verifying the exact Colab training environment before a v4 run;
 - comparing deterministic and neural translation grounding on matched passages
   before changing a default;
 - training and independently evaluating a separately versioned successor to the
