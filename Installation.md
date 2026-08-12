@@ -99,7 +99,7 @@ The complete matrix:
 | `pyaegean[parquet]` | `pyarrow>=16.1` | Parquet export (`io.to_parquet`) |
 | `pyaegean[cli]` | `typer>=0.16`, `rich>=13`, `prompt_toolkit>=3.0` | the [`aegean` command line](CLI), including `aegean repl` |
 | `pyaegean[tui]` | `textual>=8.0` + the `cli` deps (`aegean tui` is a CLI subcommand) | the [`aegean tui`](TUI) full-screen terminal UI (browse a corpus, the live Greek workbench, the data store) |
-| `pyaegean[mcp]` | `mcp>=1.2` | the `aegean-mcp` Model Context Protocol server (for AI agents) |
+| `pyaegean[mcp]` | `mcp>=2` | the `aegean-mcp` Model Context Protocol server (for AI agents) |
 | `pyaegean[all]` | `ai`, `epidoc`, `geo`, `data`, `cli`, `viz`, `mcp`, `tui`, `neural` | the bundled runtime stack; excludes `parquet` and the separate framework adapters |
 
 - **`[all]` includes `[neural]` but omits `[parquet]` and `[interop]`.** It installs ONNX Runtime,
@@ -245,7 +245,7 @@ aegean data list
 | `cunliffe-index` | prebuilt Cunliffe (Homeric) lemma→entry index | ~1.3 MB | public domain (1924); Scaife data MIT |
 | `abbott-smith-index` | prebuilt Abbott-Smith (NT) lemma→entry index | ~130 KB | public domain (1922) |
 | `damos-corpus` | DAMOS-derived Linear B corpus v2: ~5,900 tablets: `load("damos")` | ~3 MB | CC BY-NC-SA 4.0 (DAMOS, F. Aurora) |
-| `sigla-corpus` | SigLA-derived Linear A dataset v4: 802 docs / 1,401 words: `load("sigla")` | ~1.2 MB | CC BY-NC-SA 4.0 (SigLA) |
+| `sigla-corpus` | SigLA-derived Linear A dataset v4: 802 docs / 1,895 words: `load("sigla")` | ~1.3 MB | CC BY-NC-SA 4.0 (SigLA) |
 | `nt-corpus` | Greek New Testament (Nestle 1904): 260 chapters / ~137,800 tokens: `load("nt")` | ~16 MB | CC0-1.0 (text public domain) |
 | `isicily-corpus` | I.Sicily Greek inscriptions: 2,855 primary-Greek texts from ancient Sicily: `load("isicily")` | ~7 MB | CC BY 4.0 (I.Sicily: Prag et al., Oxford) |
 | `iip-corpus` | IIP Greek inscriptions: 2,113 primary-Greek texts from Israel/Palestine: `load("iip")` | ~4 MB | CC BY-NC 4.0 (IIP: M. L. Satlow, Brown) |
