@@ -1,15 +1,18 @@
 # Data & Provenance
 
-This page is the honest accounting of **where every byte comes from**: what
-ships inside the wheel, what gets fetched on demand, the license and size of
-each dataset, how the cache works, and how to pin an exact data snapshot so a
-paper is reproducible. If you ever need to answer "what edition is this, and may
-I redistribute it?", the answer is here.
+This page documents where every dataset comes from: what ships inside the wheel,
+what downloads on demand, the license and size of each asset, how the local store
+works, and how to pin an exact data snapshot for reproducible papers.
 
-The short version: **code and tiny text JSON are bundled and work offline; large
-or license-restricted assets are never bundled: they download into a local
-cache on first use, sha256-verified.** Nothing is re-hosted that the license
-forbids re-hosting.
+Code and compact text JSON are bundled and work offline; large or license-restricted
+assets download on demand into a permanent local store (`PYAEGEAN_CACHE`), sha256-verified.
+
+> **Managing downloads:** Use the unified Library Manager across all surfaces —
+> `aegean library` on the command line (e.g. `aegean library status`,
+> `aegean library install biblical`, `aegean library search Plato`,
+> `aegean library remove damos`), `aegean.library` in Python, or press `l` inside
+> `aegean tui`. Missing Biblical texts and uninstalled corpora also offer inline
+> one-click downloads directly inside the TUI screens (`b` and `c`).
 
 ---
 
@@ -638,7 +641,7 @@ returns a reproducibility manifest with three keys: `package`, `bundled`,
 from aegean import data
 v = data.versions()
 
-v["package"]                                  # '0.66.0'  (your installed version)
+v["package"]                                  # '0.67.0'  (your installed version)
 v["bundled"]["lineara/inscriptions.json"]     # {'sha256': '4705b2b2…', 'bytes': 720766}
 v["fetched"]["nt-corpus"]
 # {'url': 'https://github.com/ryanpavlicek/pyaegean/releases/download/nt-corpus-v1/nt-corpus.json',
@@ -709,7 +712,7 @@ corpus.provenance.license
 corpus.provenance.cite()
 # 'Godart, L. & Olivier, J.-P. (1976–1985). Recueil des inscriptions en linéaire A. — https://github.com/mwenge/lineara.xyz'
 corpus.provenance.data_version
-# '0.66.0'
+# '0.67.0'
 
 corpus.to_dict()["_meta"]
 # tool, schemaVersion, scriptId, documentCount, source, license, citation
