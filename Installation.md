@@ -132,7 +132,7 @@ installation:
 ```bash
 pip install "pyaegean[cli]"
 aegean --version
-# pyaegean 0.77.0
+# pyaegean 0.78.0
 ```
 
 ## Verify
@@ -141,7 +141,7 @@ Run this offline check against the bundled data:
 
 ```python
 import aegean
-print(aegean.__version__)                 # 0.77.0
+print(aegean.__version__)                 # 0.78.0
 print(aegean.registered_scripts())        # ['cypriot', 'cyprominoan', 'greek', 'lineara', 'linearb']
 print(len(aegean.load("lineara")))        # 1721
 print(len(aegean.load("greek")))          # 5  (bundled offline sample; full works
@@ -158,7 +158,7 @@ With `[cli]` installed:
 
 ```bash
 aegean --version
-# pyaegean 0.77.0
+# pyaegean 0.78.0
 
 aegean info lineara
 ```
@@ -187,7 +187,7 @@ Greek library collections index (`greek.collections()`), the Dodson Koine
 lexicon, and all phonology, metre, and analysis code.
 
 **Fetched on demand into a user cache** (never bundled in the Apache-2.0 wheel;
-SHA-256-verified on download and cached for offline reuse): 48 hosted assets
+SHA-256-verified on download and cached for offline reuse): 49 hosted assets
 span **8 categorized Ancient, Classical, Patristic, and Byzantine Greek
 collections** (3,844 works across 1,414 authors, 64.35M tokens, including the
 complete open Greek corpus of John Chrysostom), Biblical & Koine Greek (9 NT
@@ -209,7 +209,7 @@ aegean library status                 # installed vs available assets and disk u
 aegean library packs                  # 10 named packs: biblical, church-fathers, patristic, ancient-greek, byzantine-pack, …
 aegean library install biblical       # download a pack in one command
 aegean library remove <name>          # remove cached datasets, works, or packs
-aegean data list                      # live table of all 48 remote datasets
+aegean data list                      # live table of all 49 remote datasets
 ```
 
 To package corpora (or retrieval pointers for non-commercial datasets),
@@ -224,9 +224,10 @@ TEI, and `greek.use_treebank()` / `use_tagger()` / `use_lemmatizer()` /
 `use_parser()` share one ~15 MB AGDT-derived bundle instead of a 75 MB download
 and local training. Each falls back to building from upstream source if a
 prebuilt artifact is unavailable. The neural models are fetched only when you
-call `greek.use_neural_lemmatizer()`, `greek.use_neural_pipeline()`, or
+call `greek.use_neural_lemmatizer()`, `greek.use_neural_pipeline()`,
 `greek.use_embedder()` (including semantic/hybrid search and
-`greek.find_parallels()`) under `[neural]`.
+`greek.find_parallels()`), or `greek.use_restorer()` (exploratory lacuna
+restoration) under `[neural]`.
 
 ### Cache location and overrides
 

@@ -43,6 +43,7 @@ bibliography. For installation and terminal setup, see
 | 29 | [Review annotations and adjudicate conflicts in the TUI](#29--review-annotations-and-adjudicate-conflicts-in-the-tui) | any | no (`[tui]` extra) |
 | 30 | [Search Greek syntax, profile verb valency, diagram, and export a handout](#30--search-greek-syntax-profile-verb-valency-diagram-and-export-a-handout) | Greek | optional (`--neural`) |
 | 31 | [Run cross-lingual hybrid RRF search and find intertextual parallels](#31--run-cross-lingual-hybrid-rrf-search-and-find-intertextual-parallels) | Greek / Biblical | yes (`grc-embed-v1`, `[neural]`) |
+| 32 | [Propose exploratory epigraphic and papyrological lacuna restorations](#32--propose-exploratory-epigraphic-and-papyrological-lacuna-restorations) | Greek epigraphy / papyri | yes (`grc-restore-v1`, `[neural]`) |
 
 For multi-step projects, [Workflows: end to end](#workflows-end-to-end) chains
 these recipes into eight role-based walkthroughs:
@@ -391,7 +392,7 @@ from the Fq series. Record the version, corpus fingerprint, and citation:
 import aegean
 
 damos = aegean.load("damos")
-print(aegean.__version__)          # 0.77.0
+print(aegean.__version__)          # 0.78.0
 print(damos.fingerprint()[:16])    # ca93e51fd26a8f6c
 print(damos.cite())
 # Aurora, F. (2015). DAMOS (Database of Mycenaean at Oslo). Annotating a fragmentarily
@@ -1280,7 +1281,7 @@ aegean data remove damos-corpus   # delete one dataset (--all clears all)
 ```python
 import aegean
 print(aegean.__version__, aegean.registered_scripts())
-# 0.77.0 ['cypriot', 'cyprominoan', 'greek', 'lineara', 'linearb']
+# 0.78.0 ['cypriot', 'cyprominoan', 'greek', 'lineara', 'linearb']
 ```
 
 Include `aegean --version` and the relevant rows from `aegean data versions` (or
@@ -1789,6 +1790,44 @@ For interactive visual exploration with the Intertextual Parallels drawer and
 Hybrid search toggle, run `aegean browse`. Record the `grc-embed-v1` SHA-256
 digest from `aegean data versions`, search mode, and Matryoshka dimension when
 citing results; see [Citing Computational Assistance](Citing-Computational-Assistance).
+
+## 32 · Propose exploratory epigraphic and papyrological lacuna restorations
+
+*Use the quantized `grc-restore-v1` encoder + countdown decoder (`pip install "pyaegean[neural]"`)
+to propose ranked, exact-length (1 to 20 NFC characters) restorations for damaged
+Greek inscriptions and documentary papyri. Every result carries
+`exploratory=True` and must be verified against parallels, letter traces, and
+stoichedon spacing before citing:*
+
+```bash
+# 1. Pre-fetch grc-restore-v1 (~134 MB tar.gz)
+aegean library install grc-restore
+
+# 2. Restore a Leiden-bracketed lacuna ([....], [4], or [..4..] = 4 missing characters)
+aegean greek restore "ἐπὶ ἄρχο[....] Εὐβούλου μηνὸς Ποσιδεῶνος" --domain epigraphy --top 5
+
+# 3. Restore explicit left/right context in uppercase diplomatic mode
+aegean greek restore --left "ἐπὶ ἄρχο" --right " Εὐβούλου" --length 4 --diplomatic --json
+```
+
+```python
+from aegean import greek
+
+res = greek.restore_leiden(
+    "ἐπὶ ἄρχο[....] Εὐβούλου μηνὸς Ποσιδεῶνος",
+    domain="epigraphy",
+    top_k=5,
+)
+assert res.exploratory is True
+for rank, cand in enumerate(res.candidates, 1):
+    print(rank, cand.text, f"{cand.confidence:.3f}", cand.lacuna_length)
+```
+
+For interactive restoration while reading an inscription or papyrus, open the
+**Restore Lacuna** drawer in `aegean browse`. Record the `grc-restore` SHA-256
+digest from `aegean data versions`, `domain`, and diplomatic settings when
+documenting exploratory proposals; see
+[Citing Computational Assistance](Citing-Computational-Assistance).
 
 ---
 
